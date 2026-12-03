@@ -1,130 +1,958 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import "./App.css";
+
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
 import RightSidebar from "./components/RightSidebar";
-import "./App.css";
+
+import PublishPage from "./pages/PublishPage";
+import PublicPortfolio from "./pages/PublicPortfolio";
+import MyPortfolios from "./pages/MyPortfolios";
+import PublishedPortfolios from "./pages/PublishedPortfolios";
+
+import { jsPDF } from "jspdf";
+import html2canvas from "html2canvas";
 
 function App() {
-  const [theme, setTheme] = useState("indigo");
+  const [theme, setTheme] = useState("alabaster");
   const [font, setFont] = useState("inter");
-  const [accentColor, setAccentColor] = useState("#5968f5");
+  const [accentColor, setAccentColor] = useState("#18181b");
   const [layout, setLayout] = useState("standard");
   const [spacing, setSpacing] = useState("normal");
   const [background, setBackground] = useState("#ffffff");
+
   const [socialLinks, setSocialLinks] = useState({
-  github: "",
-  linkedin: "",
-  email: "",
-  phone: "",
-});
+    github: "",
+    linkedin: "",
+    website: "",
+    email: "",
+    phone: "",
+  });
+
+  const [portfolioName, setPortfolioName] = useState("My Dev Portfolio");
   const [blocks, setBlocks] = useState([]);
   const [selectedBlockId, setSelectedBlockId] = useState(null);
- 
-  const addBlock = (blockName) => {
-  setBlocks((currentBlocks) => [
-    ...currentBlocks,
-    {
-      id: Date.now(),
-      type: blockName,
-    },
-  ]);
-};
 
-const deleteBlock = (blockId) => {
-  setBlocks((currentBlocks) =>
-    currentBlocks.filter((block) => block.id !== blockId)
-  );
-};
+  const [previewMode, setPreviewMode] = useState(false);
+  const [published, setPublished] = useState(false);
+  const [publishedSlug, setPublishedSlug] = useState("my-dev-portfolio");
 
-const moveBlock = (fromIndex, toIndex) => {
-  if (toIndex < 0 || toIndex >= blocks.length) {
-    return;
+  const [saveStatus, setSaveStatus] = useState("Unsaved");
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [canvasVersion, setCanvasVersion] = useState(0);
+
+  const [history, setHistory] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
+  const isRestoringRef = useRef(false);
+
+  const markUnsaved = () => {
+    setSaveStatus("Unsaved");
+  };
+
+  // Check if user clicked EDIT from My Portfolios
+  const editMode =
+    new URLSearchParams(window.location.search).get("edit") === "true";
+
+  // --------------------------------
+  // LOAD DATA
+  // --------------------------------
+  useEffect(() => {
+  try {
+    if (editMode) {
+      const savedPortfolio = localStorage.getItem("portfolioData");
+
+      if (savedPortfolio) {
+        const data = JSON.parse(savedPortfolio);
+
+        const loadedBlocks = data.blocks || [];
+        const loadedTheme = data.theme || "alabaster";
+        const loadedFont = data.font || "inter";
+        const loadedAccent = data.accentColor || "#18181b";
+        const loadedLayout = data.layout || "standard";
+        const loadedSpacing = data.spacing || "normal";
+        const loadedBg = data.background || "#ffffff";
+        const loadedName = data.portfolioName || data.name || "My Dev Portfolio";
+        const loadedSocials = data.socialLinks || {
+          github: "",
+          linkedin: "",
+          website: "",
+          email: "",
+          phone: "",
+        };
+
+        isRestoringRef.current = true;
+        setPortfolioName(loadedName);
+        setBlocks(loadedBlocks);
+        setTheme(loadedTheme);
+        setFont(loadedFont);
+        setAccentColor(loadedAccent);
+        setLayout(loadedLayout);
+        setSpacing(loadedSpacing);
+        setBackground(loadedBg);
+        setSocialLinks(loadedSocials);
+
+        setHistory([
+          {
+            portfolioName: loadedName,
+            blocks: loadedBlocks,
+            theme: loadedTheme,
+            font: loadedFont,
+            accentColor: loadedAccent,
+            layout: loadedLayout,
+            spacing: loadedSpacing,
+            background: loadedBg,
+            socialLinks: loadedSocials,
+          },
+        ]);
+        setHistoryIndex(0);
+
+        localStorage.setItem("profileName", data.profileName || "");
+        localStorage.setItem("profileTitle", data.profileTitle || "");
+        localStorage.setItem("profileImage", data.profileImage || "");
+        localStorage.setItem("aboutHeading", data.aboutHeading || "");
+        localStorage.setItem("aboutText", data.aboutText || "");
+        localStorage.setItem("contactEmail", data.contactEmail || "");
+        localStorage.setItem("contactPhone", data.contactPhone || "");
+        localStorage.setItem(
+          "contactGithub",
+          data.contactGithub ?? loadedSocials.github ?? ""
+        );
+        localStorage.setItem(
+          "contactLinkedin",
+          data.contactLinkedin ?? loadedSocials.linkedin ?? ""
+        );
+        localStorage.setItem("skills", JSON.stringify(data.skills || []));
+        localStorage.setItem("projects", JSON.stringify(data.projects || []));
+        localStorage.setItem(
+          "experiences",
+          JSON.stringify(data.experiences || [])
+        );
+        localStorage.setItem(
+          "education",
+          JSON.stringify(data.education || [])
+        );
+      }
+    } else {
+      
+      // NEW PORTFOLIO → clear old editor content BEFORE Canvas renders
+      localStorage.removeItem("profileName");
+      localStorage.removeItem("profileTitle");
+      localStorage.removeItem("profileImage");
+      localStorage.removeItem("aboutHeading");
+      localStorage.removeItem("aboutText");
+      localStorage.removeItem("contactEmail");
+      localStorage.removeItem("contactPhone");
+      localStorage.removeItem("contactGithub");
+      localStorage.removeItem("contactLinkedin");
+      localStorage.removeItem("skills");
+      localStorage.removeItem("projects");
+      localStorage.removeItem("experiences");
+      localStorage.removeItem("education");
+
+      const emptySocials = {
+        github: "",
+        linkedin: "",
+        website: "",
+        email: "",
+        phone: "",
+      };
+
+      isRestoringRef.current = true;
+      setPortfolioName("My Dev Portfolio");
+      setBlocks([]);
+      setTheme("alabaster");
+      setFont("inter");
+      setAccentColor("#18181b");
+      setLayout("standard");
+      setSpacing("normal");
+      setBackground("#ffffff");
+      setSocialLinks(emptySocials);
+
+      setHistory([
+        {
+          portfolioName: "My Dev Portfolio",
+          blocks: [],
+          theme: "alabaster",
+          font: "inter",
+          accentColor: "#18181b",
+          layout: "standard",
+          spacing: "normal",
+          background: "#ffffff",
+          socialLinks: emptySocials,
+        },
+      ]);
+      setHistoryIndex(0);
+    }
+  } catch (error) {
+    console.error("Failed to load portfolio:", error);
   }
 
-  const updatedBlocks = [...blocks];
+  setIsLoaded(true);
+}, [editMode]);
 
-  const [movedBlock] = updatedBlocks.splice(fromIndex, 1);
+  // --------------------------------
+  // HISTORY (UNDO / REDO)
+  // --------------------------------
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (isRestoringRef.current) {
+      isRestoringRef.current = false;
+      return;
+    }
 
-  updatedBlocks.splice(toIndex, 0, movedBlock);
+    const snapshot = {
+      portfolioName,
+      blocks,
+      theme,
+      font,
+      accentColor,
+      layout,
+      spacing,
+      background,
+      socialLinks,
+    };
 
-  setBlocks(updatedBlocks);
-};
+    setHistory((prev) => {
+      const current = prev[historyIndex];
+      if (current && JSON.stringify(current) === JSON.stringify(snapshot)) {
+        return prev;
+      }
+      const next = prev.slice(0, historyIndex + 1);
+      next.push(snapshot);
+      if (next.length > 40) {
+        next.shift();
+      }
+      setHistoryIndex(next.length - 1);
+      return next;
+    });
+  }, [
+    isLoaded,
+    portfolioName,
+    blocks,
+    theme,
+    font,
+    accentColor,
+    layout,
+    spacing,
+    background,
+    socialLinks,
+    historyIndex,
+  ]);
+
+  const applySnapshot = (snapshot) => {
+    isRestoringRef.current = true;
+    setPortfolioName(snapshot.portfolioName);
+    setBlocks(snapshot.blocks);
+    setTheme(snapshot.theme);
+    setFont(snapshot.font);
+    setAccentColor(snapshot.accentColor);
+    setLayout(snapshot.layout);
+    setSpacing(snapshot.spacing);
+    setBackground(snapshot.background);
+    setSocialLinks(snapshot.socialLinks);
+    markUnsaved();
+  };
+
+  const handleUndo = () => {
+    if (historyIndex <= 0) return;
+    const prevIdx = historyIndex - 1;
+    setHistoryIndex(prevIdx);
+    applySnapshot(history[prevIdx]);
+  };
+
+  const handleRedo = () => {
+    if (historyIndex >= history.length - 1) return;
+    const nextIdx = historyIndex + 1;
+    setHistoryIndex(nextIdx);
+    applySnapshot(history[nextIdx]);
+  };
+
+  // --------------------------------
+  // LOAD STARTER PORTFOLIO
+  // --------------------------------
+  const loadStarterTemplate = () => {
+    const base = Date.now();
+    const starterBlocks = [
+      { id: base + 1, type: "Header" },
+      { id: base + 2, type: "About" },
+      { id: base + 3, type: "Skills" },
+      { id: base + 4, type: "Projects" },
+      { id: base + 5, type: "Experience" },
+      { id: base + 6, type: "Education" },
+      { id: base + 7, type: "Contact" },
+    ];
+
+    localStorage.setItem("profileName", "Alex Rivera");
+    localStorage.setItem("profileTitle", "Full-Stack Product Engineer");
+    localStorage.removeItem("profileImage");
+    localStorage.setItem("aboutHeading", "About Me");
+    localStorage.setItem(
+      "aboutText",
+      "I design and build fast, accessible web applications with clean architecture and thoughtful UX. Over the past 4 years I've shipped developer tools, design systems, and SaaS dashboards from 0 to 1."
+    );
+    localStorage.setItem("contactEmail", "alex.rivera@example.com");
+    localStorage.setItem("contactPhone", "+1 (415) 890-4312");
+    localStorage.setItem("contactGithub", "github.com/alexrivera");
+    localStorage.setItem("contactLinkedin", "linkedin.com/in/alexrivera");
+    localStorage.setItem(
+      "skills",
+      JSON.stringify([
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Next.js",
+        "PostgreSQL",
+        "Tailwind CSS",
+        "Figma",
+      ])
+    );
+    localStorage.setItem(
+      "projects",
+      JSON.stringify([
+        {
+          id: base + 101,
+          title: "Pulse Analytics",
+          description:
+            "Real-time product metrics dashboard with a custom query builder and automated anomaly alerts for SaaS teams.",
+          tags: ["React", "TypeScript", "PostgreSQL"],
+          link: "https://github.com/alexrivera/pulse-analytics",
+        },
+        {
+          id: base + 102,
+          title: "Dockyard CLI",
+          description:
+            "Zero-config local container orchestrator and log viewer built to speed up microservice onboarding.",
+          tags: ["Node.js", "Docker", "CLI"],
+          link: "https://github.com/alexrivera/dockyard",
+        },
+      ])
+    );
+    localStorage.setItem(
+      "experiences",
+      JSON.stringify([
+        {
+          id: base + 201,
+          title: "Senior Frontend Engineer",
+          details: "Linearity Labs · 2023 — Present",
+          summary:
+            "Led the design system migration and reduced dashboard bundle size by 38% across core customer workflows.",
+        },
+        {
+          id: base + 202,
+          title: "Software Engineer",
+          details: "Northstar Cloud · 2021 — 2023",
+          summary:
+            "Built billing, usage metering, and collaborative workspace APIs serving 12,000+ monthly active teams.",
+        },
+      ])
+    );
+    localStorage.setItem(
+      "education",
+      JSON.stringify([
+        {
+          id: base + 301,
+          degree: "B.S. in Computer Science",
+          details: "University of Washington · 2017 — 2021",
+          summary: "Focus in Human-Computer Interaction and Distributed Systems.",
+        },
+      ])
+    );
+
+    setSocialLinks({
+      github: "https://github.com/alexrivera",
+      linkedin: "https://linkedin.com/in/alexrivera",
+      website: "https://alexrivera.dev",
+      email: "alex.rivera@example.com",
+      phone: "",
+    });
+    if (portfolioName === "My Dev Portfolio") {
+      setPortfolioName("Alex Rivera Portfolio");
+    }
+    setBlocks(starterBlocks);
+    setCanvasVersion((v) => v + 1);
+    markUnsaved();
+  };
+ 
+  // --------------------------------
+  // ADD BLOCK
+  // --------------------------------
+
+  const addBlock = (blockType) => {
+    const newBlock = {
+      id: Date.now(),
+      type: blockType,
+    };
+
+    setBlocks((prev) => [...prev, newBlock]);
+    markUnsaved();
+  };
+
+  // --------------------------------
+  // DELETE BLOCK
+  // --------------------------------
+
+  const deleteBlock = (id) => {
+    setBlocks((prev) =>
+      prev.filter((block) => block.id !== id)
+    );
+
+    if (selectedBlockId === id) {
+      setSelectedBlockId(null);
+    }
+    markUnsaved();
+  };
+
+  // --------------------------------
+  // MOVE BLOCK
+  // --------------------------------
+
+  const moveBlock = (fromIndex, toIndex) => {
+    setBlocks((prev) => {
+      const updated = [...prev];
+
+      if (
+        fromIndex < 0 ||
+        fromIndex >= updated.length ||
+        toIndex < 0 ||
+        toIndex >= updated.length
+      ) {
+        return prev;
+      }
+
+      const [movedBlock] = updated.splice(fromIndex, 1);
+
+      updated.splice(toIndex, 0, movedBlock);
+
+      return updated;
+    });
+    markUnsaved();
+  };
+
+  // --------------------------------
+  // GET PORTFOLIO DATA
+  // --------------------------------
+
+  const getPortfolioData = () => {
+    return {
+      portfolioName,
+      blocks,
+      theme,
+      font,
+      accentColor,
+      layout,
+      spacing,
+      background,
+      socialLinks,
+
+      profileName:
+        localStorage.getItem("profileName") || "",
+
+      profileTitle:
+        localStorage.getItem("profileTitle") || "",
+
+      profileImage:
+        localStorage.getItem("profileImage") || "",
+
+      aboutHeading:
+        localStorage.getItem("aboutHeading") || "",
+
+      aboutText:
+        localStorage.getItem("aboutText") || "",
+
+      contactEmail:
+        localStorage.getItem("contactEmail") || "",
+
+      contactPhone:
+        localStorage.getItem("contactPhone") || "",
+
+      contactGithub:
+        localStorage.getItem("contactGithub") || "",
+
+      contactLinkedin:
+        localStorage.getItem("contactLinkedin") || "",
+
+      skills: JSON.parse(
+        localStorage.getItem("skills") || "[]"
+      ),
+
+      projects: JSON.parse(
+        localStorage.getItem("projects") || "[]"
+      ),
+
+      experiences: JSON.parse(
+        localStorage.getItem("experiences") || "[]"
+      ),
+
+      education: JSON.parse(
+        localStorage.getItem("education") || "[]"
+      ),
+    };
+  };
+
+  // --------------------------------
+  // PUBLISH
+  // --------------------------------
+
+  const publishPortfolio = async () => {
+    try {
+      setSaveStatus("Saving...");
+
+      const portfolioData = getPortfolioData();
+
+      localStorage.setItem(
+        "portfolioData",
+        JSON.stringify(portfolioData)
+      );
+
+      const portfolioElement = document.querySelector(
+  ".canvas-area .portfolio-page"
+);
+
+      let previewImage = "";
+
+      if (portfolioElement) {
+        console.log("PORTFOLIO ELEMENT FOUND");
+        const canvas = await html2canvas(
+          portfolioElement,
+          {
+            scale: 1,
+            useCORS: true,
+            backgroundColor: background.startsWith("#") ? background : "#f8fafc",
+
+            ignoreElements: (element) =>
+              element.classList.contains(
+                "delete-block-button"
+              ) ||
+              element.classList.contains(
+                "add-block-button"
+              ),
+          }
+        );
+
+        previewImage =
+          canvas.toDataURL("image/png");
+
+        localStorage.setItem(
+          "portfolioPreview",
+          previewImage
+        );
+      }
+
+      // ---- Save to published portfolios list ----
+      const profileName = localStorage.getItem("profileName") || "";
+      const displayName =
+        portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
+      const existing = JSON.parse(localStorage.getItem("publishedPortfolios") || "[]");
+
+      const makeSlug = (title, idStr) => {
+        const base = (title || "")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        return base ? `${base}-${idStr.slice(-4)}` : `portfolio-${idStr}`;
+      };
+
+      const editId = new URLSearchParams(window.location.search).get("portfolioId");
+      let finalSlug = "";
+
+      if (editId) {
+        const idx = existing.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          finalSlug =
+            existing[idx].slug || makeSlug(displayName, editId);
+          existing[idx] = {
+            ...existing[idx],
+            ...portfolioData,
+            slug: finalSlug,
+            preview: previewImage,
+            publishedAt: new Date().toISOString(),
+            name: displayName,
+          };
+        } else {
+          finalSlug = makeSlug(displayName, editId);
+          existing.push({
+            id: editId,
+            slug: finalSlug,
+            ...portfolioData,
+            preview: previewImage,
+            publishedAt: new Date().toISOString(),
+            name: displayName,
+          });
+        }
+      } else {
+        const newId = Date.now().toString();
+        finalSlug = makeSlug(displayName, newId);
+        existing.push({
+          id: newId,
+          slug: finalSlug,
+          ...portfolioData,
+          preview: previewImage,
+          publishedAt: new Date().toISOString(),
+          name: displayName,
+        });
+      }
+
+      localStorage.setItem("publishedPortfolios", JSON.stringify(existing));
+      setPublishedSlug(finalSlug);
+      // -------------------------------------------
+
+      setPublished(true);
+      setSaveStatus("✓ Saved");
+    } catch (error) {
+      console.error(
+        "Failed to publish portfolio:",
+        error
+      );
+    }
+  };
+
+  // --------------------------------
+  // EXPORT PDF
+  // --------------------------------
+
+  const exportToPDF = async () => {
+    const portfolioElement = document.querySelector(
+      ".preview-screen .portfolio-page"
+    );
+
+    if (!portfolioElement || isExportingPDF) {
+      return;
+    }
+
+    try {
+      setIsExportingPDF(true);
+      setSaveStatus("Saving...");
+
+      const canvas = await html2canvas(
+        portfolioElement,
+        {
+          scale: 2,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: background.startsWith("#") ? background : "#ffffff",
+
+          ignoreElements: (element) =>
+            element.classList.contains(
+              "delete-block-button"
+            ) ||
+            element.classList.contains(
+              "add-block-button"
+            ),
+        }
+      );
+
+      const imgData =
+        canvas.toDataURL("image/png");
+
+      const pdf = new jsPDF(
+        "p",
+        "mm",
+        "a4"
+      );
+
+      const pageWidth = 210;
+      const pageHeight = 297;
+
+      const imgWidth = pageWidth;
+
+      const imgHeight =
+        (canvas.height * imgWidth) /
+        canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(
+        imgData,
+        "PNG",
+        0,
+        position,
+        imgWidth,
+        imgHeight
+      );
+
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 1) {
+        position = heightLeft - imgHeight;
+
+        pdf.addPage();
+
+        pdf.addImage(
+          imgData,
+          "PNG",
+          0,
+          position,
+          imgWidth,
+          imgHeight
+        );
+
+        heightLeft -= pageHeight;
+      }
+
+      const safeFileName = (portfolioName || "Pagecraft-Portfolio")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "-") || "Pagecraft-Portfolio";
+
+      pdf.save(`${safeFileName}.pdf`);
+      setSaveStatus("✓ Saved");
+    } catch (error) {
+      console.error(
+        "Failed to export PDF:",
+        error
+      );
+      setSaveStatus("Unsaved");
+      window.alert("Could not export PDF. Check the browser console for details.");
+    } finally {
+      setIsExportingPDF(false);
+    }
+  };
+
+  // --------------------------------
+  // PAGE ROUTES
+  // --------------------------------
+  if (!isLoaded) {
+  return null;
+  }
+
+  const path = window.location.pathname;
+
+  if (path === "/my-portfolios") {
+    return <MyPortfolios />;
+  }
+
+  if (path === "/published-portfolios") {
+    return <PublishedPortfolios />;
+  }
+
+  if (path.startsWith("/p/")) {
+    return <PublicPortfolio />;
+  }
+
+  if (published) {
+  return (
+    <PublishPage
+      slug={publishedSlug}
+      onBackToEditor={() => setPublished(false)}
+    />
+  );
+}
+
+  // --------------------------------
+  // PREVIEW MODE
+  // --------------------------------
+
+  if (previewMode) {
+    return (
+      <div className="preview-screen">
+
+     <div className="preview-toolbar">
+  <button
+    className="back-editor-button"
+    onClick={() => {
+      setPublished(false);
+      setPreviewMode(false);
+    }}
+  >
+    ← Back to Editor
+  </button>
+
+  <button
+    className="save-pdf-button"
+    onClick={exportToPDF}
+    disabled={isExportingPDF}
+  >
+    {isExportingPDF ? "Saving PDF..." : "Save as PDF"}
+  </button>
+</div>
+
+        <PortfolioCanvas
+          blocks={blocks}
+          addBlock={addBlock}
+          moveBlock={moveBlock}
+          deleteBlock={deleteBlock}
+          selectedBlockId={null}
+          setSelectedBlockId={() => {}}
+          theme={theme}
+          font={font}
+          accentColor={accentColor}
+          layout={layout}
+          spacing={spacing}
+          background={background}
+          socialLinks={socialLinks}
+          previewMode={true}
+        />
+
+      </div>
+    );
+  }
+
+  // --------------------------------
+  // MAIN EDITOR
+  // --------------------------------
+
   return (
     <div className="app">
 
-      {/* TOP BAR */}
       <header className="topbar">
 
         <div className="brand">
-          <span className="brand-icon">▱</span>
-          <span>Page<span>craft</span></span>
+          <h2>Pagecraft</h2>
         </div>
 
         <div className="portfolio-name">
-          My Dev Portfolio
+          <input
+            type="text"
+            className="portfolio-name-input"
+            value={portfolioName}
+            aria-label="Portfolio Name"
+            onChange={(event) => {
+              setPortfolioName(event.target.value);
+              markUnsaved();
+            }}
+          />
         </div>
 
         <div className="topbar-actions">
-          <button>↶</button>
-          <button>↷</button>
 
-          <span className="save-status">
-            Unsaved
+          <button
+            className="my-portfolios-button"
+            onClick={() => {
+              window.location.href =
+                "/my-portfolios";
+            }}
+          >
+            My Portfolios
+          </button>
+
+          <button
+            className="published-portfolios-button"
+            onClick={() => {
+              window.location.href =
+                "/published-portfolios";
+            }}
+          >
+            🌐 Published
+          </button>
+
+          <button
+            className="undo-button"
+            title="Undo"
+            disabled={historyIndex <= 0}
+            onClick={handleUndo}
+          >
+            ↶
+          </button>
+
+          <button
+            className="redo-button"
+            title="Redo"
+            disabled={historyIndex >= history.length - 1}
+            onClick={handleRedo}
+          >
+            ↷
+          </button>
+
+          <span
+            className={`save-status ${
+              saveStatus === "✓ Saved" ? "is-saved" : ""
+            }`}
+          >
+            {saveStatus}
           </span>
 
-          <button>▣</button>
-
-          <button className="preview-button">
-            ◉ Preview
+          <button
+            className="preview-button"
+            onClick={() =>
+              setPreviewMode(true)
+            }
+          >
+            Preview
           </button>
 
-          <button className="publish-button">
-            ◉ Publish
+          <button
+            className="publish-button"
+            onClick={publishPortfolio}
+          >
+            Publish
           </button>
+
         </div>
 
       </header>
 
-      {/* EDITOR */}
       <div className="editor-layout">
 
-        
-        <LeftSidebar addBlock={addBlock} />
+        <LeftSidebar
+          addBlock={addBlock}
+          blocks={blocks}
+        />
 
-        <PortfolioCanvas
-  blocks={blocks}
-  addBlock={addBlock}
-  moveBlock={moveBlock}
-  deleteBlock={deleteBlock}
-  selectedBlockId={selectedBlockId}
-  setSelectedBlockId={setSelectedBlockId}
-  theme={theme}
-  font={font}
-  accentColor={accentColor}
-  setAccentColor={setAccentColor}
-  layout={layout}
-  spacing={spacing}
-  background={background}
-  socialLinks={socialLinks}
-  setSocialLinks={setSocialLinks}
-/>
+        <main className="canvas-area">
 
-      <RightSidebar
-  theme={theme}
-  setTheme={setTheme}
-  font={font}
-  setFont={setFont}
-  accentColor={accentColor}
-  setAccentColor={setAccentColor}
-  layout={layout}
-  setLayout={setLayout}
-  spacing={spacing}
-  setSpacing={setSpacing}
-  background={background}
-  setBackground={setBackground}
-  socialLinks={socialLinks}
-  setSocialLinks={setSocialLinks}
-/>
+          <PortfolioCanvas
+            key={canvasVersion}
+            blocks={blocks}
+            addBlock={addBlock}
+            moveBlock={moveBlock}
+            deleteBlock={deleteBlock}
+            selectedBlockId={selectedBlockId}
+            setSelectedBlockId={
+              setSelectedBlockId
+            }
+            theme={theme}
+            font={font}
+            accentColor={accentColor}
+            layout={layout}
+            spacing={spacing}
+            background={background}
+            socialLinks={socialLinks}
+            previewMode={false}
+            onDirty={markUnsaved}
+            onLoadStarter={loadStarterTemplate}
+          />
+
+        </main>
+
+        <RightSidebar
+          theme={theme}
+          setTheme={(val) => {
+            setTheme(val);
+            markUnsaved();
+          }}
+          font={font}
+          setFont={(val) => {
+            setFont(val);
+            markUnsaved();
+          }}
+          accentColor={accentColor}
+          setAccentColor={(val) => {
+            setAccentColor(val);
+            markUnsaved();
+          }}
+          layout={layout}
+          setLayout={(val) => {
+            setLayout(val);
+            markUnsaved();
+          }}
+          spacing={spacing}
+          setSpacing={(val) => {
+            setSpacing(val);
+            markUnsaved();
+          }}
+          background={background}
+          setBackground={(val) => {
+            setBackground(val);
+            markUnsaved();
+          }}
+          socialLinks={socialLinks}
+          setSocialLinks={(val) => {
+            setSocialLinks(val);
+            markUnsaved();
+          }}
+        />
 
       </div>
 

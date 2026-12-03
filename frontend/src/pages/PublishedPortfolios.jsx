@@ -1,0 +1,192 @@
+import { useEffect, useState } from "react";
+
+function PublishedPortfolios() {
+  const [portfolios, setPortfolios] = useState([]);
+
+  useEffect(() => {
+    const raw = localStorage.getItem("publishedPortfolios");
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        // Sort newest first
+        setPortfolios([...data].reverse());
+      } catch {
+        setPortfolios([]);
+      }
+    }
+  }, []);
+
+  const handleDelete = (id) => {
+    const raw = localStorage.getItem("publishedPortfolios");
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      const updated = data.filter((p) => p.id !== id);
+      localStorage.setItem("publishedPortfolios", JSON.stringify(updated));
+      setPortfolios([...updated].reverse());
+    } catch {
+      /* noop */
+    }
+  };
+
+  const handleView = (portfolio) => {
+    // Store selected portfolio as fallback and navigate to its unique URL
+    localStorage.setItem("viewPortfolioData", JSON.stringify(portfolio));
+    window.location.href = `/p/${portfolio.slug || portfolio.id}`;
+  };
+
+  const handleEdit = (portfolio) => {
+    // Load this portfolio's data into the editor
+    localStorage.setItem("portfolioData", JSON.stringify(portfolio));
+    if (portfolio.preview) {
+      localStorage.setItem("portfolioPreview", portfolio.preview);
+    }
+    window.location.href = `/?edit=true&portfolioId=${encodeURIComponent(
+      portfolio.id
+    )}`;
+  };
+
+  return (
+    <div className="published-portfolios-page">
+
+      {/* Header */}
+      <div className="pub-header">
+        <div className="pub-header-left">
+          <button
+            className="pub-back-button"
+            onClick={() => (window.location.href = "/")}
+          >
+            ← Back to Editor
+          </button>
+          <div className="pub-brand">Pagecraft</div>
+        </div>
+
+        <div className="pub-header-nav">
+          <button
+            className="pub-nav-link"
+            onClick={() => (window.location.href = "/my-portfolios")}
+          >
+            My Portfolios
+          </button>
+          <span className="pub-nav-active">Published</span>
+        </div>
+      </div>
+
+      {/* Page body */}
+      <div className="pub-body">
+
+        <div className="pub-title-row">
+          <div>
+            <h1 className="pub-title">Published Portfolios</h1>
+            <p className="pub-subtitle">
+              All portfolios you've published — browse, view, or edit them.
+            </p>
+          </div>
+
+          <button
+            className="pub-create-button"
+            onClick={() => (window.location.href = "/")}
+          >
+            + Create New
+          </button>
+        </div>
+
+        {portfolios.length === 0 ? (
+          <div className="pub-empty">
+            <div className="pub-empty-icon">🚀</div>
+            <h2>No published portfolios yet</h2>
+            <p>
+              Hit <strong>Publish</strong> in the editor to send your portfolio
+              live — it'll show up here.
+            </p>
+            <button
+              className="pub-create-button"
+              onClick={() => (window.location.href = "/")}
+            >
+              Go to Editor
+            </button>
+          </div>
+        ) : (
+          <div className="pub-grid">
+            {portfolios.map((p) => (
+              <div key={p.id} className="pub-card">
+
+                {/* Preview thumbnail */}
+                <div className="pub-card-thumb">
+                  {p.preview ? (
+                    <img src={p.preview} alt={p.name} />
+                  ) : (
+                    <div className="pub-card-thumb-empty">
+                      <span>📄</span>
+                    </div>
+                  )}
+
+                  {/* Hover overlay */}
+                  <div className="pub-card-overlay">
+                    <button
+                      className="pub-overlay-view"
+                      onClick={() => handleView(p)}
+                    >
+                      👁 View
+                    </button>
+                  </div>
+                </div>
+
+                {/* Card info */}
+                <div className="pub-card-body">
+
+                  <div className="pub-card-info">
+                    <h3 className="pub-card-name">{p.name || "Untitled Portfolio"}</h3>
+                    <p className="pub-card-date">
+                      Published {new Date(p.publishedAt).toLocaleDateString("en-US", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
+                  </div>
+
+                  <div className="pub-card-badges">
+                    <span className="pub-badge pub-badge-live">● Live</span>
+                    {p.theme && (
+                      <span className="pub-badge pub-badge-theme">
+                        {p.theme}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="pub-card-actions">
+                    <button
+                      className="pub-btn pub-btn-view"
+                      onClick={() => handleView(p)}
+                    >
+                      View
+                    </button>
+                    <button
+                      className="pub-btn pub-btn-edit"
+                      onClick={() => handleEdit(p)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      className="pub-btn pub-btn-delete"
+                      onClick={() => handleDelete(p.id)}
+                      title="Remove from published"
+                    >
+                      🗑
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+}
+
+export default PublishedPortfolios;
+

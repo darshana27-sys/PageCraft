@@ -1,5 +1,122 @@
 import { useState } from "react";
 
+const THEME_PRESETS = [
+  {
+    id: "alabaster",
+    name: "Alabaster",
+    subtitle: "Clean light minimal",
+    swatch: "linear-gradient(135deg, #f8fafc, #e2e8f0)",
+    accent: "#18181b",
+    bg: "#ffffff",
+  },
+  {
+    id: "sage",
+    name: "Sage & Linen",
+    subtitle: "Soft organic",
+    swatch: "linear-gradient(135deg, #e3ece5, #cddfd3)",
+    accent: "#2d6a4f",
+    bg: "#faf8f4",
+  },
+  {
+    id: "terracotta",
+    name: "Warm Sand",
+    subtitle: "Apricot & clay",
+    swatch: "linear-gradient(135deg, #faebd7, #f4d6ba)",
+    accent: "#c2410c",
+    bg: "#fffaf4",
+  },
+  {
+    id: "rose",
+    name: "Blush Rose",
+    subtitle: "Soft editorial",
+    swatch: "linear-gradient(135deg, #fdf2f4, #f8dbe3)",
+    accent: "#be185d",
+    bg: "#fffafb",
+  },
+  {
+    id: "oceanic",
+    name: "Sky Breeze",
+    subtitle: "Airy cool blue",
+    swatch: "linear-gradient(135deg, #e0f2fe, #dbeafe)",
+    accent: "#0284c7",
+    bg: "#f8fafc",
+  },
+  {
+    id: "slate",
+    name: "Minimal Slate",
+    subtitle: "Ink & white",
+    swatch: "linear-gradient(135deg, #18181b, #3f3f46)",
+    accent: "#2563eb",
+    bg: "#ffffff",
+  },
+  {
+    id: "obsidian",
+    name: "Cyber Grid",
+    subtitle: "Neon terminal",
+    swatch:
+      "radial-gradient(circle at 20% 20%, rgba(34,211,238,0.35), transparent 60%), #09090b",
+    accent: "#22d3ee",
+    bg: "#09090b",
+  },
+  {
+    id: "midnight",
+    name: "Aurora Velvet",
+    subtitle: "Violet glass",
+    swatch:
+      "linear-gradient(135deg, #0f0a24 0%, #312e81 55%, #701a75 100%)",
+    accent: "#c084fc",
+    bg: "linear-gradient(160deg, #0b091a 0%, #151030 55%, #0f172a 100%)",
+  },
+];
+
+const FONT_OPTIONS = [
+  { id: "inter", label: "Inter", sample: "Clean UI", className: "font-inter" },
+  { id: "jakarta", label: "Plus Jakarta", sample: "Modern SaaS", className: "font-jakarta" },
+  { id: "grotesk", label: "Space Grotesk", sample: "Tech & Bold", className: "font-grotesk" },
+  { id: "playfair", label: "Playfair", sample: "Editorial", className: "font-playfair" },
+  { id: "dmsans", label: "DM Sans", sample: "Minimal Studio", className: "font-dmsans" },
+  { id: "jetbrains", label: "JetBrains Mono", sample: "Developer", className: "font-jetbrains" },
+];
+
+const ACCENT_COLORS = [
+  { label: "Indigo", value: "#4f46e5" },
+  { label: "Sky", value: "#0284c7" },
+  { label: "Teal", value: "#0d9488" },
+  { label: "Emerald", value: "#10b981" },
+  { label: "Rose", value: "#e11d48" },
+  { label: "Terracotta", value: "#ea580c" },
+  { label: "Amber", value: "#d97706" },
+  { label: "Charcoal", value: "#18181b" },
+];
+
+const LAYOUT_OPTIONS = [
+  { id: "standard", label: "Classic", desc: "Single column", icon: "▤" },
+  { id: "sidebar", label: "Split Sidebar", desc: "Sticky profile", icon: "◫" },
+  { id: "bento", label: "Bento Grid", desc: "Modular cards", icon: "⊞" },
+  { id: "editorial", label: "Editorial", desc: "Two-col rows", icon: "▥" },
+  { id: "centered", label: "Centered", desc: "Hero focus", icon: "☷" },
+  { id: "compact", label: "Resume", desc: "Dense CV", icon: "▦" },
+];
+
+const BACKGROUND_OPTIONS = [
+  { label: "Crisp White", value: "#ffffff", previewClass: "bg-white" },
+  { label: "Warm Beige", value: "#f3eadc", previewClass: "bg-beige" },
+  { label: "Soft Cream", value: "#faf7f2", previewClass: "bg-ivory" },
+  { label: "Cool Slate", value: "#f1f5f9", previewClass: "bg-slate" },
+  {
+    label: "Soft Mesh",
+    value: "linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fdf4ff 100%)",
+    previewClass: "bg-mesh",
+  },
+  { label: "Pitch Black", value: "#09090b", previewClass: "bg-obsidian" },
+];
+
+const SPACING_OPTIONS = [
+  { id: "compact", label: "Compact", icon: "−" },
+  { id: "normal", label: "Balanced", icon: "☷" },
+  { id: "spacious", label: "Airy", icon: "+" },
+];
+
 function RightSidebar({
   theme,
   setTheme,
@@ -7,106 +124,69 @@ function RightSidebar({
   setFont,
   accentColor,
   setAccentColor,
-   layout,
+  layout,
   setLayout,
   spacing,
-setSpacing,
-background,
-setBackground,
- socialLinks,
+  setSpacing,
+  background,
+  setBackground,
+  socialLinks,
   setSocialLinks,
-
 }) {
   const [activeTab, setActiveTab] = useState("Theme");
 
+  const applyThemePreset = (preset) => {
+    setTheme(preset.id);
+    setAccentColor(preset.accent);
+    setBackground(preset.bg);
+  };
+
   return (
     <aside className="right-sidebar">
-
       {/* TABS */}
       <div className="settings-tabs">
-
-        <button
-          className={activeTab === "Theme" ? "active" : ""}
-          onClick={() => setActiveTab("Theme")}
-        >
-          Theme
-        </button>
-
-        <button
-          className={activeTab === "Fonts" ? "active" : ""}
-          onClick={() => setActiveTab("Fonts")}
-        >
-          Fonts
-        </button>
-
-        <button
-          className={activeTab === "Colors" ? "active" : ""}
-          onClick={() => setActiveTab("Colors")}
-        >
-          Colors
-        </button>
-
-        <button
-          className={activeTab === "Layout" ? "active" : ""}
-          onClick={() => setActiveTab("Layout")}
-        >
-          Layout
-        </button>
-
-        <button
-          className={activeTab === "BG" ? "active" : ""}
-          onClick={() => setActiveTab("BG")}
-        >
-          BG
-        </button>
-
-        <button
-          className={activeTab === "Spacing" ? "active" : ""}
-          onClick={() => setActiveTab("Spacing")}
-        >
-          Spacing
-        </button>
-
+        {["Theme", "Fonts", "Colors", "Layout", "BG", "Spacing"].map((tab) => (
+          <button
+            key={tab}
+            className={activeTab === tab ? "active" : ""}
+            onClick={() => setActiveTab(tab)}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
 
       {/* CONTENT */}
       <div className="settings-content">
-
         {/* THEME */}
         {activeTab === "Theme" && (
           <>
-            <h3>PRESET THEMES</h3>
+            <h3>PORTFOLIO THEMES</h3>
 
             <div className="theme-grid">
-
-              <button
-                className="theme indigo"
-                onClick={() => setTheme("indigo")}
-              >
-                Indigo
-              </button>
-
-              <button
-                className="theme emerald"
-                onClick={() => setTheme("emerald")}
-              >
-                Emerald
-              </button>
-
-              <button
-                className="theme sunset"
-                onClick={() => setTheme("sunset")}
-              >
-                Sunset
-              </button>
-
-              <button
-                className="theme rose"
-                onClick={() => setTheme("rose")}
-              >
-                Rose
-              </button>
-
+              {THEME_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  className={`theme-card-option ${
+                    theme === preset.id ? "selected-theme" : ""
+                  }`}
+                  onClick={() => applyThemePreset(preset)}
+                >
+                  <span
+                    className="theme-swatch"
+                    style={{ background: preset.swatch }}
+                  >
+                    <span
+                      className="theme-swatch-dot"
+                      style={{ background: preset.accent }}
+                    />
+                  </span>
+                  <span className="theme-card-meta">
+                    <strong>{preset.name}</strong>
+                    <small>{preset.subtitle}</small>
+                  </span>
+                </button>
+              ))}
             </div>
           </>
         )}
@@ -114,330 +194,165 @@ setBackground,
         {/* FONTS */}
         {activeTab === "Fonts" && (
           <>
-            <h3>FONT</h3>
+            <h3>TYPOGRAPHY</h3>
 
             <div className="font-grid">
-
-              <button
-                className={
-                  font === "inter"
-                    ? "font-option selected-font"
-                    : "font-option"
-                }
-                onClick={() => setFont("inter")}
-              >
-                Inter
-              </button>
-
-              <button
-                className={
-                  font === "poppins"
-                    ? "font-option selected-font"
-                    : "font-option"
-                }
-                onClick={() => setFont("poppins")}
-              >
-                Poppins
-              </button>
-
-              <button
-                className={
-                  font === "serif"
-                    ? "font-option selected-font"
-                    : "font-option"
-                }
-                onClick={() => setFont("serif")}
-              >
-                Serif
-              </button>
-
-              <button
-                className={
-                  font === "mono"
-                    ? "font-option selected-font"
-                    : "font-option"
-                }
-                onClick={() => setFont("mono")}
-              >
-                Mono
-              </button>
-
+              {FONT_OPTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  className={`font-option ${item.className} ${
+                    font === item.id ? "selected-font" : ""
+                  }`}
+                  onClick={() => setFont(item.id)}
+                >
+                  <span className="font-preview-aa">Aa</span>
+                  <span className="font-option-label">{item.label}</span>
+                  <small className="font-option-sample">{item.sample}</small>
+                </button>
+              ))}
             </div>
           </>
         )}
 
+        {/* COLORS */}
         {activeTab === "Colors" && (
-  <>
-    <h3>ACCENT COLOR</h3>
+          <>
+            <h3>ACCENT COLOR</h3>
 
-    <div className="color-options">
+            <div className="color-options">
+              {ACCENT_COLORS.map((color) => (
+                <button
+                  key={color.value}
+                  title={color.label}
+                  className={`color-option ${
+                    accentColor.toLowerCase() === color.value.toLowerCase()
+                      ? "selected-color"
+                      : ""
+                  }`}
+                  style={{ background: color.value }}
+                  onClick={() => setAccentColor(color.value)}
+                />
+              ))}
+            </div>
 
-      <button
-        className="color-option purple"
-        onClick={() => setAccentColor("#5968f5")}
-      />
+            <h3 className="color-title">CUSTOM COLOR</h3>
 
-      <button
-        className="color-option blue"
-        onClick={() => setAccentColor("#3b82f6")}
-      />
+            <input
+              type="color"
+              value={accentColor}
+              onChange={(event) => setAccentColor(event.target.value)}
+              className="color-picker"
+            />
 
-      <button
-        className="color-option green"
-        onClick={() => setAccentColor("#22c55e")}
-      />
+            <div className="color-preview">
+              <span>Selected color</span>
 
-      <button
-        className="color-option orange"
-        onClick={() => setAccentColor("#f97316")}
-      />
+              <div
+                className="color-preview-box"
+                style={{ background: accentColor }}
+              />
+            </div>
+          </>
+        )}
 
-      <button
-        className="color-option pink"
-        onClick={() => setAccentColor("#ec4899")}
-      />
+        {/* LAYOUT */}
+        {activeTab === "Layout" && (
+          <>
+            <h3>PORTFOLIO LAYOUT</h3>
 
-    </div>
+            <div className="layout-grid">
+              {LAYOUT_OPTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  className={`layout-option ${
+                    layout === item.id ? "selected-layout" : ""
+                  }`}
+                  onClick={() => setLayout(item.id)}
+                >
+                  <span>{item.icon}</span>
+                  <strong>{item.label}</strong>
+                  <small>{item.desc}</small>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
-    <h3 className="color-title">CUSTOM COLOR</h3>
+        {/* BACKGROUND */}
+        {activeTab === "BG" && (
+          <>
+            <h3>SURFACE BACKGROUND</h3>
 
-    <input
-      type="color"
-      value={accentColor}
-      onChange={(event) => setAccentColor(event.target.value)}
-      className="color-picker"
-    />
+            <div className="background-grid">
+              {BACKGROUND_OPTIONS.map((item) => (
+                <button
+                  key={item.label}
+                  className={`background-option ${
+                    background === item.value ? "selected-background" : ""
+                  }`}
+                  onClick={() => setBackground(item.value)}
+                >
+                  <span className={`bg-preview ${item.previewClass}`} />
+                  <small>{item.label}</small>
+                </button>
+              ))}
+            </div>
 
-    <div className="color-preview">
-      <span>Selected color</span>
+            <h3 className="background-custom-title">CUSTOM BACKGROUND</h3>
 
-      <div
-        className="color-preview-box"
-        style={{ background: accentColor }}
-      />
-    </div>
-  </>
-)}
+            <input
+              type="color"
+              value={background.startsWith("#") ? background : "#ffffff"}
+              onChange={(event) => setBackground(event.target.value)}
+              className="background-picker"
+            />
 
-      {activeTab === "Layout" && (
-  <>
-    <h3>LAYOUT</h3>
+            <div className="color-preview">
+              <span>Selected background</span>
 
-    <div className="layout-grid">
+              <div
+                className="color-preview-box"
+                style={{ background }}
+              />
+            </div>
+          </>
+        )}
 
-      <button
-        className={
-          layout === "standard"
-            ? "layout-option selected-layout"
-            : "layout-option"
-        }
-        onClick={() => setLayout("standard")}
-      >
-        <span>▤</span>
-        <small>Standard</small>
-      </button>
-
-      <button
-        className={
-          layout === "wide"
-            ? "layout-option selected-layout"
-            : "layout-option"
-        }
-        onClick={() => setLayout("wide")}
-      >
-        <span>▥</span>
-        <small>Wide</small>
-      </button>
-
-      <button
-        className={
-          layout === "compact"
-            ? "layout-option selected-layout"
-            : "layout-option"
-        }
-        onClick={() => setLayout("compact")}
-      >
-        <span>▦</span>
-        <small>Compact</small>
-      </button>
-
-      <button
-        className={
-          layout === "centered"
-            ? "layout-option selected-layout"
-            : "layout-option"
-        }
-        onClick={() => setLayout("centered")}
-      >
-        <span>☷</span>
-        <small>Centered</small>
-      </button>
-
-    </div>
-  </>
-)}
-       
-{/* BACKGROUND */}
-{activeTab === "BG" && (
-  <>
-    <h3>BACKGROUND</h3>
-
-    <div className="background-grid">
-
-      {/* WHITE */}
-      <button
-        className={
-          background === "#ffffff"
-            ? "background-option selected-background"
-            : "background-option"
-        }
-        onClick={() => setBackground("#ffffff")}
-      >
-        <span className="bg-preview bg-white"></span>
-        <small>White</small>
-      </button>
-
-      {/* SOFT GRAY */}
-      <button
-        className={
-          background === "#d9dce3"
-            ? "background-option selected-background"
-            : "background-option"
-        }
-        onClick={() => setBackground("#d9dce3")}
-      >
-        <span className="bg-preview bg-gray"></span>
-        <small>Soft Gray</small>
-      </button>
-
-      {/* GRADIENT */}
-      <button
-        className={
-          background ===
-          "linear-gradient(135deg, #c7d2fe, #ddd6fe, #fbcfe8)"
-            ? "background-option selected-background"
-            : "background-option"
-        }
-        onClick={() =>
-          setBackground(
-            "linear-gradient(135deg, #c7d2fe, #ddd6fe, #fbcfe8)"
-          )
-        }
-      >
-        <span className="bg-preview bg-gradient"></span>
-        <small>Gradient</small>
-      </button>
-
-      {/* WARM BEIGE */}
-      <button
-        className={
-          background === "#eee8df"
-            ? "background-option selected-background"
-            : "background-option"
-        }
-        onClick={() => setBackground("#eee8df")}
-      >
-        <span className="bg-preview bg-beige"></span>
-        <small>Warm Beige</small>
-      </button>
-
-    </div>
-
-    {/* CUSTOM BACKGROUND */}
-    <h3 className="background-custom-title">
-      CUSTOM BACKGROUND
-    </h3>
-
-    <input
-      type="color"
-      value={
-        background.startsWith("#")
-          ? background
-          : "#ffffff"
-      }
-      onChange={(event) =>
-        setBackground(event.target.value)
-      }
-      className="background-picker"
-    />
-
-    <div className="color-preview">
-      <span>Selected background</span>
-
-      <div
-        className="color-preview-box"
-        style={{
-          background: background
-        }}
-      />
-    </div>
-  </>
-)}
-
+        {/* SPACING */}
         {activeTab === "Spacing" && (
-  <>
-    <h3>SPACING</h3>
+          <>
+            <h3>SECTION RHYTHM</h3>
 
-    <div className="spacing-options">
+            <div className="spacing-options">
+              {SPACING_OPTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  className={`spacing-option ${
+                    spacing === item.id ? "selected-spacing" : ""
+                  }`}
+                  onClick={() => setSpacing(item.id)}
+                >
+                  <span>{item.icon}</span>
+                  <small>{item.label}</small>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
-      <button
-        className={
-          spacing === "compact"
-            ? "spacing-option selected-spacing"
-            : "spacing-option"
-        }
-        onClick={() => setSpacing("compact")}
-      >
-        <span>−</span>
-        <small>Compact</small>
-      </button>
+        {/* SOCIAL LINKS */}
+        <div className="social-links-settings">
+          <div className="social-links-header">
+            <h3>SOCIAL LINKS</h3>
+            <p>Add links that will appear on your portfolio.</p>
+          </div>
 
-      <button
-        className={
-          spacing === "normal"
-            ? "spacing-option selected-spacing"
-            : "spacing-option"
-        }
-        onClick={() => setSpacing("normal")}
-      >
-        <span>☷</span>
-        <small>Normal</small>
-      </button>
-
-      <button
-        className={
-          spacing === "spacious"
-            ? "spacing-option selected-spacing"
-            : "spacing-option"
-        }
-        onClick={() => setSpacing("spacious")}
-      >
-        <span>+</span>
-        <small>Spacious</small>
-      </button>
-
-    </div>
-  </>
-)}
-
-{/* SOCIAL LINKS */}
-<div className="social-links-settings">
-
-  <div className="social-links-header">
-    <h3>SOCIAL LINKS</h3>
-    <p>Add links that will appear on your portfolio.</p>
-  </div>
-
-  {/* GITHUB */}
-  <div className="social-link-item">
-
-    <div className="social-link-icon github-icon">
-  <svg
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-  >
-    <path
-      d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.72.5.1.68-.22.68-.48
+          {/* GITHUB */}
+          <div className="social-link-item">
+            <div className="social-link-icon github-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.72.5.1.68-.22.68-.48
       0-.24-.01-1.04-.01-1.9-2.78.62-3.37-1.22-3.37-1.22-.46-1.19-1.11-1.51-1.11-1.51
       -.91-.64.07-.63.07-.63 1.01.07 1.54 1.07 1.54 1.07.9 1.58 2.35 1.12 2.92.86
       .09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75
@@ -445,110 +360,99 @@ setBackground,
       1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75
       0 3.93-2.35 4.8-4.58 5.05.36.32.68.95.68 1.92 0 1.38-.01 2.49-.01 2.83
       0 .27.18.59.69.48A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"
-    />
-  </svg>
-</div>
+                />
+              </svg>
+            </div>
 
-    <div className="social-link-field">
-      <label>GitHub</label>
+            <div className="social-link-field">
+              <label>GitHub</label>
 
-      <input
-        type="url"
-        placeholder="https://github.com/username"
-        value={socialLinks.github}
-        onChange={(event) =>
-          setSocialLinks({
-            ...socialLinks,
-            github: event.target.value,
-          })
-        }
-      />
-    </div>
+              <input
+                type="url"
+                placeholder="https://github.com/username"
+                value={socialLinks.github}
+                onChange={(event) =>
+                  setSocialLinks({
+                    ...socialLinks,
+                    github: event.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
 
-  </div>
+          {/* LINKEDIN */}
+          <div className="social-link-item">
+            <div className="social-link-icon linkedin-icon">
+              <span>in</span>
+            </div>
 
-  {/* LINKEDIN */}
-  <div className="social-link-item">
+            <div className="social-link-field">
+              <label>LinkedIn</label>
 
-    <div className="social-link-icon linkedin-icon">
-      <span>in</span>
-    </div>
+              <input
+                type="url"
+                placeholder="https://linkedin.com/in/username"
+                value={socialLinks.linkedin}
+                onChange={(event) =>
+                  setSocialLinks({
+                    ...socialLinks,
+                    linkedin: event.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
 
-    <div className="social-link-field">
-      <label>LinkedIn</label>
+          {/* WEBSITE */}
+          <div className="social-link-item">
+            <div className="social-link-icon website-icon">
+              <span>⌁</span>
+            </div>
 
-      <input
-        type="url"
-        placeholder="https://linkedin.com/in/username"
-        value={socialLinks.linkedin}
-        onChange={(event) =>
-          setSocialLinks({
-            ...socialLinks,
-            linkedin: event.target.value,
-          })
-        }
-      />
-    </div>
+            <div className="social-link-field">
+              <label>Website</label>
 
-  </div>
+              <input
+                type="url"
+                placeholder="https://yourwebsite.com"
+                value={socialLinks.website}
+                onChange={(event) =>
+                  setSocialLinks({
+                    ...socialLinks,
+                    website: event.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
 
-  {/* WEBSITE */}
-  <div className="social-link-item">
+          {/* EMAIL */}
+          <div className="social-link-item">
+            <div className="social-link-icon email-icon">
+              <span>✉</span>
+            </div>
 
-    <div className="social-link-icon website-icon">
-      <span>⌁</span>
-    </div>
+            <div className="social-link-field">
+              <label>Email</label>
 
-    <div className="social-link-field">
-      <label>Website</label>
-
-      <input
-        type="url"
-        placeholder="https://yourwebsite.com"
-        value={socialLinks.website}
-        onChange={(event) =>
-          setSocialLinks({
-            ...socialLinks,
-            website: event.target.value,
-          })
-        }
-      />
-    </div>
-
-  </div>
-
-  {/* EMAIL */}
-  <div className="social-link-item">
-
-    <div className="social-link-icon email-icon">
-      <span>✉</span>
-    </div>
-
-    <div className="social-link-field">
-      <label>Email</label>
-
-      <input
-        type="email"
-        placeholder="you@example.com"
-        value={socialLinks.email}
-        onChange={(event) =>
-          setSocialLinks({
-            ...socialLinks,
-            email: event.target.value,
-          })
-        }
-      />
-    </div>
-
-  </div>
-
-</div>
+              <input
+                type="email"
+                placeholder="you@example.com"
+                value={socialLinks.email}
+                onChange={(event) =>
+                  setSocialLinks({
+                    ...socialLinks,
+                    email: event.target.value,
+                  })
+                }
+              />
+            </div>
+          </div>
+        </div>
       </div>
-
     </aside>
   );
 }
-
-
 
 export default RightSidebar;
