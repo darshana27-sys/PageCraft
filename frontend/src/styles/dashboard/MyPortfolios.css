@@ -1,0 +1,390 @@
+/* =========================
+   HEADER
+========================= */
+
+.my-portfolios-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 25px;
+}
+
+.my-portfolios-header h1 {
+  margin: 0 0 6px;
+
+  font-size: 28px;
+
+  color: #202333;
+}
+
+.my-portfolios-header p {
+  margin: 0;
+
+  font-size: 14px;
+
+  color: #73798c;
+}
+
+
+/* =========================
+   TOOLBAR
+========================= */
+
+.portfolio-toolbar {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 20px;
+}
+
+.portfolio-count {
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  font-size: 13px;
+
+  color: #777d90;
+}
+
+.portfolio-count strong {
+  color: #202333;
+
+  font-size: 14px;
+}
+
+
+.portfolio-search {
+  width: 260px;
+
+  height: 38px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 0 12px;
+
+  background: white;
+
+  border: 1px solid #e2e4eb;
+
+  border-radius: 8px;
+}
+
+.portfolio-search span {
+  color: #858b9b;
+
+  font-size: 17px;
+}
+
+.portfolio-search input {
+  width: 100%;
+
+  border: none;
+
+  outline: none;
+
+  background: transparent;
+
+  font-family: inherit;
+
+  font-size: 12px;
+}
+
+.portfolio-search input::placeholder {
+  color: #9297a5;
+}
+
+
+/* =========================
+   GRID
+========================= */
+
+.all-portfolios-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 20px;
+}
+
+
+/* =========================
+   PORTFOLIO CARD
+========================= */
+
+.all-portfolios-grid .portfolio-card {
+  background: white;
+
+  border: 1px solid #e7e8ef;
+
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  transition: 0.2s;
+}
+
+.all-portfolios-grid .portfolio-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 25px rgba(30, 35, 60, 0.06);
+}
+
+
+/* PREVIEW */
+
+.all-portfolios-grid .portfolio-card-preview {
+  height: 150px;
+
+  padding: 22px;
+
+  display: flex;
+
+  align-items: flex-end;
+}
+
+
+/* Preview backgrounds */
+
+.purple-preview {
+  background: #eeeefe;
+}
+
+.blue-preview {
+  background: #eaf4ff;
+}
+
+.green-preview {
+  background: #eaf8f0;
+}
+
+.orange-preview {
+  background: #fff3e6;
+}
+
+
+/* Preview content */
+
+.preview-content {
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+}
+
+.preview-avatar {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  background: white;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  color: #5968f5;
+
+  font-weight: 700;
+}
+
+.preview-content strong {
+  display: block;
+
+  font-size: 14px;
+
+  margin-bottom: 4px;
+}
+
+.preview-content span {
+  display: block;
+
+  font-size: 11px;
+
+  color: #6f7588;
+}
+
+
+/* =========================
+   CARD BODY
+========================= */
+
+.all-portfolios-grid .portfolio-card-body {
+  padding: 16px 17px 8px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+.all-portfolios-grid .portfolio-card-body h3 {
+  margin: 0 0 5px;
+
+  font-size: 14px;
+
+  color: #202333;
+}
+
+.all-portfolios-grid .portfolio-card-body p {
+  margin: 0;
+
+  font-size: 11px;
+
+  color: #858b9b;
+}
+
+
+/* =========================
+   VIEWS
+========================= */
+
+.portfolio-card-details {
+  padding: 5px 17px;
+
+  color: #858b9b;
+
+  font-size: 11px;
+}
+
+
+/* =========================
+   ACTIONS
+========================= */
+
+.all-portfolios-grid .portfolio-card-actions {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 10px 17px 16px;
+}
+
+.edit-button {
+  border: 1px solid #e0e2ea;
+
+  background: white;
+
+  padding: 7px 15px;
+
+  border-radius: 7px;
+
+  font-size: 12px;
+
+  color: #4e5568;
+
+  cursor: pointer;
+}
+
+.edit-button:hover {
+  border-color: #5968f5;
+
+  color: #5968f5;
+}
+
+.more-button {
+  border: none;
+
+  background: transparent;
+
+  font-size: 20px;
+
+  color: #777d90;
+
+  cursor: pointer;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1100px) {
+
+  .all-portfolios-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 700px) {
+
+  .my-portfolios-header {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 15px;
+  }
+
+  .create-portfolio-button {
+    width: 100%;
+  }
+
+  .portfolio-toolbar {
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .portfolio-search {
+    width: 100%;
+  }
+
+  .all-portfolios-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =========================
+   NO SEARCH RESULTS
+========================= */
+
+.no-portfolios {
+  grid-column: 1 / -1;
+
+  background: white;
+
+  border: 1px solid #e7e8ef;
+
+  border-radius: 14px;
+
+  padding: 60px 20px;
+
+  text-align: center;
+}
+
+.no-portfolios h3 {
+  margin: 0 0 8px;
+
+  font-size: 16px;
+
+  color: #202333;
+}
+
+.no-portfolios p {
+  margin: 0;
+
+  font-size: 12px;
+
+  color: #858b9b;
+}

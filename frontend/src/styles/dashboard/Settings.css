@@ -1,0 +1,145 @@
+.settings-page {
+  padding: 30px 35px 50px;
+}
+
+.settings-header {
+  margin-bottom: 25px;
+}
+
+.settings-header h1 {
+  margin: 0;
+  font-size: 28px;
+  color: #202333;
+}
+
+.settings-header p {
+  margin: 8px 0 0;
+  color: #777d91;
+  font-size: 14px;
+}
+
+.settings-content {
+  max-width: 900px;
+}
+
+.settings-card {
+  background: #ffffff;
+  border: 1px solid #e8eaf0;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 18px;
+  max-width: 900px;
+}
+
+.settings-card-header {
+  margin-bottom: 22px;
+}
+
+.settings-card-header h2 {
+  margin: 0;
+  font-size: 17px;
+  color: #25283a;
+}
+
+.settings-card-header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #858a9d;
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #45495b;
+}
+
+.form-group input {
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #dfe2ea;
+  border-radius: 9px;
+  font-size: 14px;
+  outline: none;
+  font-family: inherit;
+  color: #303346;
+  background: #ffffff;
+}
+
+.form-group input:focus {
+  border-color: #5968f5;
+}
+
+.form-group input::placeholder {
+  color: #a0a4b2;
+}
+
+
+/* Change Password */
+
+.secondary-settings-button {
+  padding: 10px 16px;
+  border: 1px solid #dfe2ea;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #45495b;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+.secondary-settings-button:hover {
+  background: #f7f8fc;
+}
+
+
+/* Save Button */
+
+.settings-save {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 900px;
+  margin-top: 5px;
+}
+
+.save-settings-button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 20px;
+  background: #5968f5;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.save-settings-button:hover {
+  background: #4d5be0;
+}
+
+
+/* Responsive */
+
+@media (max-width: 700px) {
+
+  .settings-page {
+    padding: 20px;
+  }
+
+  .settings-form {
+    grid-template-columns: 1fr;
+  }
+
+}

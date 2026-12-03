@@ -1,0 +1,63 @@
+.welcome-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  margin: 18px 0 28px;
+}
+
+.welcome-header h1 {
+  margin: 0 0 7px;
+
+  font-size: 25px;
+
+  color: #171a2b;
+}
+
+.welcome-header p {
+  margin: 0;
+
+  font-size: 13px;
+
+  color: #777d8d;
+}
+
+
+/* NEW PORTFOLIO */
+
+.new-portfolio-button {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  border: none;
+
+  padding: 12px 18px;
+
+  border-radius: 9px;
+
+  background: #5968f5;
+
+  color: white;
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-shadow: 0 5px 14px rgba(89, 104, 245, 0.2);
+}
+
+.new-portfolio-button:hover {
+  transform: translateY(-1px);
+}
+
+.new-portfolio-button span {
+  font-size: 18px;
+  font-weight: 400;
+}

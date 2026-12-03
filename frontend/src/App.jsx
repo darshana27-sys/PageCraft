@@ -2,10 +2,15 @@ import { useState } from "react";
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
 import RightSidebar from "./components/RightSidebar";
+import Dashboard from "./pages/Dashboard";
+import Templates from "./pages/Templates";
+import MyPortfolios from "./pages/MyPortfolios";
+import Settings from "./pages/Settings";
 import "./App.css";
 
 function App() {
   const [theme, setTheme] = useState("indigo");
+  const [page, setPage] = useState("dashboard");
   const [font, setFont] = useState("inter");
   const [accentColor, setAccentColor] = useState("#5968f5");
   const [layout, setLayout] = useState("standard");
@@ -49,8 +54,21 @@ const moveBlock = (fromIndex, toIndex) => {
 
   setBlocks(updatedBlocks);
 };
-  return (
-    <div className="app">
+if (page === "templates") {
+  return <Templates setPage={setPage} />;
+}
+
+  if (page === "dashboard") {
+  return <Dashboard setPage={setPage} />;
+}
+if (page === "portfolios") {
+  return <MyPortfolios setPage={setPage} />;
+}
+if (page === "settings") {
+  return <Settings setPage={setPage} />;
+}
+return (
+  <div className="app">
 
       {/* TOP BAR */}
       <header className="topbar">

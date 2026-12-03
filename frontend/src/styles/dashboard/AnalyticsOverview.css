@@ -1,0 +1,49 @@
+.analytics-content {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.analytics-label {
+  font-size: 9px;
+
+  color: #9297a5;
+}
+
+.analytics-content > strong {
+  font-size: 11px;
+
+  font-weight: 500;
+
+  color: #3e4353;
+}
+
+.visitors-label {
+  margin-top: 12px;
+}
+
+.visitor-row {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.visitor-number {
+  font-size: 16px !important;
+
+  color: #252a3b !important;
+}
+
+.analytics-chart {
+  color: #6874ef;
+
+  font-size: 18px;
+
+  letter-spacing: -5px;
+
+  transform: rotate(-4deg);
+}

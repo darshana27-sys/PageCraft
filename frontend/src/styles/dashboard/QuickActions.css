@@ -1,0 +1,68 @@
+.dashboard-side-card {
+  background: white;
+
+  border: 1px solid #e7e8ee;
+
+  border-radius: 15px;
+
+  padding: 18px;
+
+  margin-bottom: 18px;
+}
+
+.dashboard-side-card h2 {
+  margin: 0 0 17px;
+
+  font-size: 14px;
+
+  color: #202333;
+}
+
+
+/* QUICK ACTIONS */
+
+.quick-actions {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+.quick-action {
+  border: none;
+
+  background: transparent;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 8px 2px;
+
+  color: #626879;
+
+  font-family: inherit;
+
+  font-size: 11px;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.quick-action:hover {
+  color: #5968f5;
+}
+
+.quick-action-icon {
+  width: 20px;
+
+  color: #5968f5;
+
+  font-size: 17px;
+
+  text-align: center;
+}
