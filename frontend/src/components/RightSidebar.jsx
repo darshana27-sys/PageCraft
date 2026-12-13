@@ -164,6 +164,7 @@ function RightSidebar({
             <h3>PORTFOLIO THEMES</h3>
 
             <div className="theme-grid">
+<<<<<<< Updated upstream
               {THEME_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
@@ -185,6 +186,26 @@ function RightSidebar({
                     <strong>{preset.name}</strong>
                     <small>{preset.subtitle}</small>
                   </span>
+=======
+              {[
+                { id: "indigo", label: "Indigo" },
+                { id: "emerald", label: "Emerald" },
+                { id: "sunset", label: "Sunset" },
+                { id: "rose", label: "Rose" },
+                { id: "warm-beige", label: "Warm Beige" },
+                { id: "midnight", label: "Midnight" },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`theme ${item.id} ${
+                    theme === item.id ? "selected-theme" : ""
+                  }`}
+                  aria-pressed={theme === item.id}
+                  onClick={() => setTheme(item.id)}
+                >
+                  {item.label}
+>>>>>>> Stashed changes
                 </button>
               ))}
             </div>
@@ -219,6 +240,7 @@ function RightSidebar({
           <>
             <h3>ACCENT COLOR</h3>
 
+<<<<<<< Updated upstream
             <div className="color-options">
               {ACCENT_COLORS.map((color) => (
                 <button
@@ -277,6 +299,27 @@ function RightSidebar({
             </div>
           </>
         )}
+=======
+    <div className="color-options">
+      {[
+        { cls: "purple", hex: "#5968f5", label: "Indigo accent" },
+        { cls: "blue", hex: "#3b82f6", label: "Blue accent" },
+        { cls: "green", hex: "#22c55e", label: "Green accent" },
+        { cls: "orange", hex: "#f97316", label: "Orange accent" },
+        { cls: "pink", hex: "#ec4899", label: "Pink accent" },
+      ].map((c) => (
+        <button
+          key={c.cls}
+          type="button"
+          className={`color-option ${c.cls}`}
+          aria-label={c.label}
+          title={c.label}
+          aria-pressed={accentColor === c.hex}
+          onClick={() => setAccentColor(c.hex)}
+        />
+      ))}
+    </div>
+>>>>>>> Stashed changes
 
         {/* BACKGROUND */}
         {activeTab === "BG" && (

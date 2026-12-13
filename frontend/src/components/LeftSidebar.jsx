@@ -77,6 +77,7 @@ function LeftSidebar({ addBlock, blocks = [] }) {
       <div className="sidebar-title">BLOCK LIBRARY</div>
 
       <div className="block-list">
+<<<<<<< Updated upstream
         {BLOCK_ITEMS.map((block) => {
           const isAdded = addedTypes.has(block.type);
           return (
@@ -90,6 +91,23 @@ function LeftSidebar({ addBlock, blocks = [] }) {
               onClick={() => addBlock(block.type)}
             >
               <div className="block-icon">{block.icon}</div>
+=======
+        {blocks.map((block) => (
+          <button
+            type="button"
+            className="block-card"
+            key={block.title}
+            draggable={true}
+            aria-label={`Add ${block.title} block (${block.description})`}
+            onDragStart={(event) => {
+              event.dataTransfer.setData("blockType", block.title);
+            }}
+            onClick={() => addBlock(block.title)}
+          >
+            <div className="block-icon" aria-hidden="true">
+              {block.icon}
+            </div>
+>>>>>>> Stashed changes
 
               <div className="block-card-content">
                 <div className="block-name-row">
@@ -97,11 +115,18 @@ function LeftSidebar({ addBlock, blocks = [] }) {
                   {isAdded && <span className="block-added-pill">Added</span>}
                 </div>
 
+<<<<<<< Updated upstream
                 <div className="block-description">{block.description}</div>
               </div>
             </div>
           );
         })}
+=======
+              <div className="block-description">{block.description}</div>
+            </div>
+          </button>
+        ))}
+>>>>>>> Stashed changes
       </div>
     </aside>
   );
