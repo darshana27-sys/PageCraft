@@ -1,27 +1,44 @@
 const express = require("express");
 const cors = require("cors");
-const mongoose = require("mongoose");
 require("dotenv").config();
+
+
+const portfolioRoutes = require("./routes/portfolioRoutes");
+const publicRoutes = require("./routes/publicRoutes");
+const {connectDB} = require("./config/db");
+const uploadRoutes = require("./routes/uploadRoutes");
+const authRoutes = require("./routes/authRoutes");
+const authMiddleware = require("./middleware/authMiddleware");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log("MongoDB connected successfully!");
-    })
-    .catch((error) => {
-        console.error("MongoDB connection failed:", error.message);
-    });
+connectDB();
 
 app.get("/", (req, res) => {
-    res.send("Pagecraft Backend is Running!");
+    res.send("THIS IS MY NEW SERVER");
 });
+app.use("/api/portfolios",portfolioRoutes);
+app.use("/api/public", publicRoutes);
+app.use("/api/uploads", uploadRoutes);
+app.use("/api/auth", authRoutes);
+app.get("/api-test", (req, res) => {
+    res.send("API TEST WORKS");
+});
+
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+
+app.get("/api/auth-test", authMiddleware, (req, res) => {
+    res.json({
+        message: "Authentication works",
+        user: req.user
+    });
+});
+ 
+app.listen(PORT,()=>{
     console.log(`Server running on http://localhost:${PORT}`);
 });

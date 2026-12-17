@@ -1,30 +1,18 @@
-const mongoose = require("mongoose")
+const { client } = require("../config/db");
 
-const userSchema = new mongoose.Schema(
-    {
-    name:{
-        type: String,
-        required: true,
-        trim: true
-    },
+const db = client.db("pagecraft");
+const users = db.collection("users");
 
-    email: {
-        type: String,
-        required: true,
-        unique: true,
-        lowercase: true,
-        trim: true
-    },
+async function createUser(userData) {
+    const result = await users.insertOne(userData);
+    return result;
+}
 
-    password: {
-        type: String,
-        required: true
-    }
-    },
-    {
-        timestamps: true
-    }
-);
+async function getUserByEmail(email) {
+    return await users.findOne({ email });
+}
 
-module.exports = mongoose.model("User", userSchema)
-
+module.exports = {
+    createUser,
+    getUserByEmail
+};
