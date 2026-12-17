@@ -1,10 +1,6 @@
-<<<<<<< Updated upstream
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
-=======
-import { useCallback, useEffect, useState } from "react";
->>>>>>> Stashed changes
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
 import RightSidebar from "./components/RightSidebar";
@@ -12,21 +8,10 @@ import RightSidebar from "./components/RightSidebar";
 import PublishPage from "./pages/PublishPage";
 import PublicPortfolio from "./pages/PublicPortfolio";
 import MyPortfolios from "./pages/MyPortfolios";
-<<<<<<< Updated upstream
 import PublishedPortfolios from "./pages/PublishedPortfolios";
 
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-=======
-import Settings from "./pages/Settings";
-import {
-  getPortfolios,
-  getSettings,
-  recordPortfolioView,
-  saveOrUpdatePortfolio,
-} from "./utils/portfolioStore";
-import "./App.css";
->>>>>>> Stashed changes
 
 const DEFAULT_SOCIALS = {
   github: "",
@@ -37,22 +22,12 @@ const DEFAULT_SOCIALS = {
 };
 
 function App() {
-<<<<<<< Updated upstream
   const [theme, setTheme] = useState("alabaster");
-=======
-  const [page, setPage] = useState("dashboard");
-  const [portfolios, setPortfolios] = useState(() => getPortfolios());
-
-  const [activePortfolioId, setActivePortfolioId] = useState(null);
-  const [portfolioTitle, setPortfolioTitle] = useState("My Dev Portfolio");
-  const [theme, setTheme] = useState("indigo");
->>>>>>> Stashed changes
   const [font, setFont] = useState("inter");
   const [accentColor, setAccentColor] = useState("#18181b");
   const [layout, setLayout] = useState("standard");
   const [spacing, setSpacing] = useState("normal");
   const [background, setBackground] = useState("#ffffff");
-<<<<<<< Updated upstream
 
   const [socialLinks, setSocialLinks] = useState({
     github: "",
@@ -168,7 +143,7 @@ function App() {
       }
     } else {
       
-      // NEW PORTFOLIO → clear old editor content BEFORE Canvas renders
+      // NEW PORTFOLIO â†’ clear old editor content BEFORE Canvas renders
       localStorage.removeItem("profileName");
       localStorage.removeItem("profileTitle");
       localStorage.removeItem("profileImage");
@@ -367,14 +342,14 @@ function App() {
         {
           id: base + 201,
           title: "Senior Frontend Engineer",
-          details: "Linearity Labs · 2023 — Present",
+          details: "Linearity Labs Â· 2023 â€” Present",
           summary:
             "Led the design system migration and reduced dashboard bundle size by 38% across core customer workflows.",
         },
         {
           id: base + 202,
           title: "Software Engineer",
-          details: "Northstar Cloud · 2021 — 2023",
+          details: "Northstar Cloud Â· 2021 â€” 2023",
           summary:
             "Built billing, usage metering, and collaborative workspace APIs serving 12,000+ monthly active teams.",
         },
@@ -386,7 +361,7 @@ function App() {
         {
           id: base + 301,
           degree: "B.S. in Computer Science",
-          details: "University of Washington · 2017 — 2021",
+          details: "University of Washington Â· 2017 â€” 2021",
           summary: "Focus in Human-Computer Interaction and Distributed Systems.",
         },
       ])
@@ -632,7 +607,7 @@ function App() {
       // -------------------------------------------
 
       setPublished(true);
-      setSaveStatus("✓ Saved");
+      setSaveStatus("âœ“ Saved");
     } catch (error) {
       console.error(
         "Failed to publish portfolio:",
@@ -730,7 +705,7 @@ function App() {
         .replace(/[\\/:*?"<>|]+/g, "-") || "Pagecraft-Portfolio";
 
       pdf.save(`${safeFileName}.pdf`);
-      setSaveStatus("✓ Saved");
+      setSaveStatus("âœ“ Saved");
     } catch (error) {
       console.error(
         "Failed to export PDF:",
@@ -789,7 +764,7 @@ function App() {
       setPreviewMode(false);
     }}
   >
-    ← Back to Editor
+    â† Back to Editor
   </button>
 
   <button
@@ -829,449 +804,6 @@ function App() {
   return (
     <div className="app">
 
-=======
-  const [socialLinks, setSocialLinks] = useState(DEFAULT_SOCIALS);
-  const [blocks, setBlocks] = useState([]);
-  const [selectedBlockId, setSelectedBlockId] = useState(null);
-  const [initialContent, setInitialContent] = useState({});
-  const [portfolioContent, setPortfolioContent] = useState({});
-  const [editorSessionKey, setEditorSessionKey] = useState(0);
-
-  const [saveStatus, setSaveStatus] = useState("Unsaved");
-  const [previewMode, setPreviewMode] = useState(false);
-  const [livePortfolio, setLivePortfolio] = useState(null);
-  const [returnPage, setReturnPage] = useState("dashboard");
-  const [toast, setToast] = useState(null);
-
-  const showToast = useCallback((message, action = null) => {
-    setToast({ message, action });
-  }, []);
-
-  useEffect(() => {
-    if (!toast) return undefined;
-    const timer = setTimeout(() => setToast(null), 5000);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const getShareUrl = useCallback((portfolioId) => {
-    return `${window.location.origin}${window.location.pathname}?portfolio=${encodeURIComponent(
-      portfolioId
-    )}`;
-  }, []);
-
-  const handleCopyShareUrl = useCallback(
-    async (portfolioId) => {
-      const url = getShareUrl(portfolioId);
-      try {
-        await navigator.clipboard.writeText(url);
-        showToast("Shareable URL copied to clipboard.");
-      } catch {
-        window.prompt("Copy your portfolio URL:", url);
-      }
-    },
-    [getShareUrl, showToast]
-  );
-
-  const handleExportPdf = useCallback((title) => {
-    const prevTitle = document.title;
-    if (title) {
-      document.title = title;
-    }
-    window.print();
-    setTimeout(() => {
-      document.title = prevTitle;
-    }, 300);
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const sharedId = params.get("portfolio");
-    if (!sharedId) return;
-    const list = getPortfolios();
-    const match = list.find(
-      (item) => item.id === sharedId && item.status === "Published"
-    );
-    if (!match) return;
-    const updatedList = recordPortfolioView(match.id);
-    setPortfolios(updatedList);
-    const updated =
-      updatedList.find((item) => item.id === match.id) || match;
-    setLivePortfolio(updated);
-    setReturnPage("dashboard");
-    setPage("live-view");
-  }, []);
-
-  const markUnsaved = () => setSaveStatus("Unsaved");
-
-  const handleContentChange = useCallback((nextContent) => {
-    setPortfolioContent(nextContent);
-  }, []);
-
-  const addBlock = (blockName) => {
-    setBlocks((currentBlocks) => [
-      ...currentBlocks,
-      { id: Date.now(), type: blockName },
-    ]);
-    markUnsaved();
-    showToast(`Added ${blockName} block.`);
-  };
-
-  const deleteBlock = useCallback(
-    (blockId) => {
-      setBlocks((currentBlocks) =>
-        currentBlocks.filter((block) => block.id !== blockId)
-      );
-      setSaveStatus("Unsaved");
-      showToast("Block removed.");
-    },
-    [showToast]
-  );
-
-  const moveBlock = (fromIndex, toIndex) => {
-    if (toIndex < 0 || toIndex >= blocks.length) return;
-    const updatedBlocks = [...blocks];
-    const [movedBlock] = updatedBlocks.splice(fromIndex, 1);
-    updatedBlocks.splice(toIndex, 0, movedBlock);
-    setBlocks(updatedBlocks);
-    markUnsaved();
-  };
-
-  const handleCreateNew = () => {
-    const userSettings = getSettings();
-    const starterContent = {
-      ...(userSettings.name ? { profileName: userSettings.name } : {}),
-      ...(userSettings.role ? { profileTitle: userSettings.role } : {}),
-      ...(userSettings.bio ? { aboutText: userSettings.bio } : {}),
-      ...(userSettings.email ? { contactEmail: userSettings.email } : {}),
-    };
-
-    setActivePortfolioId(null);
-    setPortfolioTitle(
-      userSettings.name
-        ? `${userSettings.name.split(" ")[0]}'s Portfolio`
-        : "Untitled Portfolio"
-    );
-    setTheme(userSettings.defaultTheme || "indigo");
-    setFont(userSettings.defaultFont || "inter");
-    setAccentColor("#5968f5");
-    setLayout(userSettings.defaultLayout || "standard");
-    setSpacing("normal");
-    setBackground(
-      userSettings.defaultTheme === "midnight" ? "#0f172a" : "#ffffff"
-    );
-    setSocialLinks(DEFAULT_SOCIALS);
-    setBlocks([]);
-    setSelectedBlockId(null);
-    setInitialContent(starterContent);
-    setPortfolioContent(starterContent);
-    setSaveStatus("Unsaved");
-    setPreviewMode(false);
-    setEditorSessionKey((k) => k + 1);
-    setPage("editor");
-  };
-
-  const handleEditPortfolio = (portfolio) => {
-    setActivePortfolioId(portfolio.id);
-    setPortfolioTitle(portfolio.title || "Untitled Portfolio");
-    setTheme(portfolio.theme || "indigo");
-    setFont(portfolio.font || "inter");
-    setAccentColor(portfolio.accentColor || "#5968f5");
-    setLayout(portfolio.layout || "standard");
-    setSpacing(portfolio.spacing || "normal");
-    setBackground(portfolio.background || "#ffffff");
-    setSocialLinks(portfolio.socialLinks || DEFAULT_SOCIALS);
-    setBlocks(Array.isArray(portfolio.blocks) ? portfolio.blocks : []);
-    setSelectedBlockId(null);
-    setInitialContent(portfolio.content || {});
-    setPortfolioContent(portfolio.content || {});
-    setSaveStatus("✓ Saved");
-    setPreviewMode(false);
-    setEditorSessionKey((k) => k + 1);
-    setPage("editor");
-  };
-
-  const handleViewPortfolio = (portfolio) => {
-    const updatedList = recordPortfolioView(portfolio.id);
-    setPortfolios(updatedList);
-    const updatedPortfolio =
-      updatedList.find((item) => item.id === portfolio.id) || portfolio;
-    setLivePortfolio(updatedPortfolio);
-    setReturnPage(page);
-    setPage("live-view");
-  };
-
-  const handleUseTemplate = (template) => {
-    const cfg = template?.config;
-    if (!cfg) {
-      handleCreateNew();
-      return;
-    }
-
-    const now = Date.now();
-    const starterBlocks = (cfg.blocks || []).map((type, idx) => ({
-      id: now + idx + 1,
-      type,
-    }));
-
-    const clonedContent = cfg.content
-      ? JSON.parse(JSON.stringify(cfg.content))
-      : {};
-
-    const saved = saveOrUpdatePortfolio({
-      title: `${template.name} Portfolio`,
-      status: "Draft",
-      theme: cfg.theme || "indigo",
-      font: cfg.font || "inter",
-      accentColor: cfg.accentColor || "#5968f5",
-      layout: cfg.layout || "standard",
-      spacing: cfg.spacing || "normal",
-      background: cfg.background || "#ffffff",
-      socialLinks: {
-        ...DEFAULT_SOCIALS,
-        ...(cfg.socialLinks || {}),
-      },
-      blocks: starterBlocks,
-      content: clonedContent,
-    });
-
-    setPortfolios(getPortfolios());
-    handleEditPortfolio(saved);
-  };
-
-  const handleSavePortfolio = (targetStatus) => {
-    const saved = saveOrUpdatePortfolio({
-      id: activePortfolioId,
-      title: portfolioTitle,
-      status: targetStatus,
-      theme,
-      font,
-      accentColor,
-      layout,
-      spacing,
-      background,
-      socialLinks,
-      blocks,
-      content: portfolioContent,
-    });
-    setActivePortfolioId(saved.id);
-    setPortfolios(getPortfolios());
-    setSaveStatus(
-      targetStatus === "Published" ? "✓ Published" : "✓ Draft Saved"
-    );
-
-    if (targetStatus === "Published") {
-      showToast(`Published "${saved.title}". Shareable link is ready.`, {
-        label: "Copy Link",
-        onClick: () => handleCopyShareUrl(saved.id),
-      });
-    } else {
-      showToast(`Saved draft "${saved.title}".`);
-    }
-  };
-
-  const toastBanner = toast ? (
-    <div className="app-toast" role="status" aria-live="polite">
-      <span>{toast.message}</span>
-      {toast.action && (
-        <button
-          type="button"
-          className="app-toast-action"
-          onClick={toast.action.onClick}
-        >
-          {toast.action.label}
-        </button>
-      )}
-      <button
-        type="button"
-        className="app-toast-close"
-        aria-label="Dismiss notification"
-        onClick={() => setToast(null)}
-      >
-        ×
-      </button>
-    </div>
-  ) : null;
-
-  if (page === "templates") {
-    return (
-      <>
-        <Templates
-          setPage={setPage}
-          onCreateNew={handleCreateNew}
-          onUseTemplate={handleUseTemplate}
-        />
-        {toastBanner}
-      </>
-    );
-  }
-
-  if (page === "dashboard") {
-    return (
-      <>
-        <Dashboard
-          setPage={setPage}
-          portfolios={portfolios}
-          onPortfoliosChange={setPortfolios}
-          onCreateNew={handleCreateNew}
-          onEditPortfolio={handleEditPortfolio}
-          onViewPortfolio={handleViewPortfolio}
-          onCopyShareUrl={handleCopyShareUrl}
-          onNotify={showToast}
-        />
-        {toastBanner}
-      </>
-    );
-  }
-
-  if (page === "portfolios") {
-    return (
-      <>
-        <MyPortfolios
-          setPage={setPage}
-          portfolios={portfolios}
-          onPortfoliosChange={setPortfolios}
-          onCreateNew={handleCreateNew}
-          onEditPortfolio={handleEditPortfolio}
-          onViewPortfolio={handleViewPortfolio}
-          onCopyShareUrl={handleCopyShareUrl}
-          onNotify={showToast}
-        />
-        {toastBanner}
-      </>
-    );
-  }
-
-  if (page === "settings") {
-    return (
-      <>
-        <Settings setPage={setPage} onPortfoliosChange={setPortfolios} />
-        {toastBanner}
-      </>
-    );
-  }
-
-  if (page === "live-view" && livePortfolio) {
-    return (
-      <div className="preview-screen">
-        <div className="preview-toolbar">
-          <button
-            className="back-editor-button"
-            onClick={() => {
-              if (window.location.search.includes("portfolio=")) {
-                window.history.replaceState({}, "", window.location.pathname);
-              }
-              setPage(returnPage);
-            }}
-          >
-            ← Back
-          </button>
-
-          <span className="live-view-badge">
-            ● Live · {livePortfolio.views || 0} view
-            {livePortfolio.views === 1 ? "" : "s"}
-          </span>
-
-          <div className="preview-toolbar-actions">
-            <button
-              className="back-editor-button"
-              onClick={() => handleCopyShareUrl(livePortfolio.id)}
-            >
-              Copy Share Link
-            </button>
-            <button
-              className="back-editor-button"
-              onClick={() => handleExportPdf(livePortfolio.title)}
-            >
-              Export PDF
-            </button>
-            <button
-              className="publish-button"
-              onClick={() => handleEditPortfolio(livePortfolio)}
-            >
-              Edit Portfolio
-            </button>
-          </div>
-        </div>
-
-        <PortfolioCanvas
-          key={`live-${livePortfolio.id}`}
-          blocks={livePortfolio.blocks || []}
-          addBlock={() => { }}
-          moveBlock={() => { }}
-          deleteBlock={() => { }}
-          selectedBlockId={null}
-          setSelectedBlockId={() => { }}
-          theme={livePortfolio.theme || "indigo"}
-          font={livePortfolio.font || "inter"}
-          accentColor={livePortfolio.accentColor || "#5968f5"}
-          layout={livePortfolio.layout || "standard"}
-          spacing={livePortfolio.spacing || "normal"}
-          background={livePortfolio.background || "#ffffff"}
-          socialLinks={livePortfolio.socialLinks || DEFAULT_SOCIALS}
-          initialContent={livePortfolio.content || {}}
-          previewMode={true}
-        />
-        {toastBanner}
-      </div>
-    );
-  }
-
-  if (previewMode) {
-    return (
-      <div className="preview-screen">
-        <div className="preview-toolbar">
-          <button
-            className="back-editor-button"
-            onClick={() => setPreviewMode(false)}
-          >
-            ← Back to Editor
-          </button>
-          <div className="preview-toolbar-actions">
-            <button
-              className="back-editor-button"
-              onClick={() => handleExportPdf(portfolioTitle)}
-            >
-              Export PDF
-            </button>
-            <button
-              className="publish-button"
-              onClick={() => {
-                handleSavePortfolio("Published");
-                setPreviewMode(false);
-              }}
-            >
-              Publish Portfolio
-            </button>
-          </div>
-        </div>
-
-        <PortfolioCanvas
-          key={`preview-${editorSessionKey}`}
-          blocks={blocks}
-          addBlock={() => { }}
-          moveBlock={() => { }}
-          deleteBlock={() => { }}
-          selectedBlockId={null}
-          setSelectedBlockId={() => { }}
-          theme={theme}
-          font={font}
-          accentColor={accentColor}
-          layout={layout}
-          spacing={spacing}
-          background={background}
-          socialLinks={socialLinks}
-          initialContent={portfolioContent}
-          previewMode={true}
-        />
-        {toastBanner}
-      </div>
-    );
-  }
-
-  return (
-    <div className="app">
-      {/* TOP BAR */}
->>>>>>> Stashed changes
       <header className="topbar">
         <button
           className="back-dashboard-button"
@@ -1280,44 +812,27 @@ function App() {
             setPage("dashboard");
           }}
         >
-          ← Dashboard
+          â† Dashboard
         </button>
 
         <div className="brand">
-<<<<<<< Updated upstream
           <h2>Pagecraft</h2>
-=======
-          <span className="brand-icon">▱</span>
-          <span>
-            Page<span>craft</span>
-          </span>
->>>>>>> Stashed changes
         </div>
 
         <div className="portfolio-name">
           <input
             type="text"
             className="portfolio-name-input"
-<<<<<<< Updated upstream
             value={portfolioName}
             aria-label="Portfolio Name"
             onChange={(event) => {
               setPortfolioName(event.target.value);
               markUnsaved();
             }}
-=======
-            value={portfolioTitle}
-            onChange={(e) => {
-              setPortfolioTitle(e.target.value);
-              markUnsaved();
-            }}
-            aria-label="Portfolio Name"
->>>>>>> Stashed changes
           />
         </div>
 
         <div className="topbar-actions">
-<<<<<<< Updated upstream
 
           <button
             className="my-portfolios-button"
@@ -1336,7 +851,7 @@ function App() {
                 "/published-portfolios";
             }}
           >
-            🌐 Published
+            ðŸŒ Published
           </button>
 
           <button
@@ -1345,7 +860,7 @@ function App() {
             disabled={historyIndex <= 0}
             onClick={handleUndo}
           >
-            ↶
+            â†¶
           </button>
 
           <button
@@ -1354,69 +869,37 @@ function App() {
             disabled={historyIndex >= history.length - 1}
             onClick={handleRedo}
           >
-            ↷
+            â†·
           </button>
 
           <span
             className={`save-status ${
-              saveStatus === "✓ Saved" ? "is-saved" : ""
+              saveStatus === "âœ“ Saved" ? "is-saved" : ""
             }`}
-=======
-          <span
-            className={`save-status ${saveStatus.startsWith("✓") ? "is-saved" : ""
-              }`}
->>>>>>> Stashed changes
           >
             {saveStatus}
           </span>
 
           <button
             className="preview-button"
-<<<<<<< Updated upstream
             onClick={() =>
               setPreviewMode(true)
             }
           >
             Preview
-=======
-            onClick={() => handleSavePortfolio("Draft")}
-          >
-            Save Draft
-          </button>
-
-          <button
-            className="preview-button"
-            onClick={() => handleExportPdf(portfolioTitle)}
-          >
-            Export PDF
-          </button>
-
-          <button
-            className="preview-button"
-            onClick={() => setPreviewMode(true)}
-          >
-            ◉ Preview
->>>>>>> Stashed changes
           </button>
 
           <button
             className="publish-button"
-<<<<<<< Updated upstream
             onClick={publishPortfolio}
           >
             Publish
-=======
-            onClick={() => handleSavePortfolio("Published")}
-          >
-            ◉ Publish
->>>>>>> Stashed changes
           </button>
 
         </div>
       </header>
 
       <div className="editor-layout">
-<<<<<<< Updated upstream
 
         <LeftSidebar
           addBlock={addBlock}
@@ -1485,27 +968,6 @@ function App() {
             setSocialLinks(val);
             markUnsaved();
           }}
-=======
-        <LeftSidebar addBlock={addBlock} />
-
-        <PortfolioCanvas
-          key={editorSessionKey}
-          blocks={blocks}
-          addBlock={addBlock}
-          moveBlock={moveBlock}
-          deleteBlock={deleteBlock}
-          selectedBlockId={selectedBlockId}
-          setSelectedBlockId={setSelectedBlockId}
-          theme={theme}
-          font={font}
-          accentColor={accentColor}
-          layout={layout}
-          spacing={spacing}
-          background={background}
-          socialLinks={socialLinks}
-          initialContent={initialContent}
-          onContentChange={handleContentChange}
->>>>>>> Stashed changes
         />
 
         <RightSidebar

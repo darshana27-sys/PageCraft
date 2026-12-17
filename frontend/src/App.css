@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 * {
   box-sizing: border-box;
 }
@@ -3143,7 +3143,6 @@ SPACIOUS SPACING
   box-shadow: none;
 }
 
-<<<<<<< Updated upstream
 /* =========================
    PREVIEW MODE
 ========================= */
@@ -3243,7 +3242,7 @@ SPACIOUS SPACING
 }
 
 /* =========================================
-   PDF EXPORT — FULL A4 PAGE
+   PDF EXPORT â€” FULL A4 PAGE
 ========================================= */
 
 @page {
@@ -4236,187 +4235,5 @@ SPACIOUS SPACING
 
   .pub-header {
     padding: 0 14px;
-=======
-/* Editor Topbar & Preview Enhancements */
-.back-dashboard-button {
-  border: 1px solid #e2e4ec;
-  background: white;
-  color: #475569;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 12px;
-  border-radius: 8px;
-  transition: 0.15s;
-}
-
-.back-dashboard-button:hover {
-  border-color: #5968f5;
-  color: #5968f5;
-}
-
-.portfolio-name-input {
-  border: 1px solid transparent;
-  background: transparent;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  color: #15161c;
-  padding: 5px 9px;
-  border-radius: 7px;
-  width: 210px;
-}
-
-.portfolio-name-input:hover {
-  background: #f5f6fa;
-}
-
-.portfolio-name-input:focus {
-  outline: none;
-  background: white;
-  border-color: #8b91ff;
-}
-
-.save-status.is-saved {
-  color: #16a34a;
-  background: #dcfce7;
-}
-
-.preview-screen {
-  min-height: 100vh;
-  background: #f3f4f8;
-  padding-bottom: 40px;
-}
-
-.preview-toolbar {
-  width: 100%;
-  max-width: 1000px;
-  margin: 0 auto 24px;
-  padding: 14px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: white;
-  border-bottom: 1px solid #e4e5eb;
-  border-radius: 0 0 12px 12px;
-}
-
-.back-editor-button {
-  border: 1px solid #e2e4ec;
-  background: white;
-  color: #334155;
-  padding: 9px 16px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.live-view-badge {
-  font-size: 12px;
-  font-weight: 700;
-  color: #16a34a;
-  background: #dcfce7;
-  padding: 5px 12px;
-  border-radius: 999px;
-}
-
-.preview-toolbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-button.block-card {
-  width: 100%;
-  text-align: left;
-  font-family: inherit;
-}
-
-.app-toast {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 900;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #1e293b;
-  color: #f8fafc;
-  padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 13px;
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
-}
-
-.app-toast-action {
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: #5968f5;
-  color: #ffffff;
-  border-radius: 5px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.app-toast-close {
-  border: none;
-  background: transparent;
-  color: #94a3b8;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 2px;
-}
-
-.app-toast-close:hover {
-  color: #ffffff;
-}
-
-@media print {
-  @page {
-    margin: 12mm;
-  }
-
-  body {
-    background: #ffffff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  .topbar,
-  .left-sidebar,
-  .right-sidebar,
-  .preview-toolbar,
-  .block-controls,
-  .add-item-button,
-  .delete-item-button,
-  .profile-overlay,
-  .remove-photo-btn,
-  .remove-photo-button,
-  .canvas-drop-hint,
-  .empty-canvas,
-  .app-toast {
-    display: none !important;
-  }
-
-  .app,
-  .editor-layout,
-  .editor-area,
-  .preview-screen {
-    display: block !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    min-height: auto !important;
-  }
-
-  .portfolio-page {
-    width: 100% !important;
-    max-width: none !important;
-    box-shadow: none !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
->>>>>>> Stashed changes
   }
 }

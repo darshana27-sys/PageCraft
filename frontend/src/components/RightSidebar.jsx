@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 
 const THEME_PRESETS = [
   {
@@ -90,12 +90,12 @@ const ACCENT_COLORS = [
 ];
 
 const LAYOUT_OPTIONS = [
-  { id: "standard", label: "Classic", desc: "Single column", icon: "▤" },
-  { id: "sidebar", label: "Split Sidebar", desc: "Sticky profile", icon: "◫" },
-  { id: "bento", label: "Bento Grid", desc: "Modular cards", icon: "⊞" },
-  { id: "editorial", label: "Editorial", desc: "Two-col rows", icon: "▥" },
-  { id: "centered", label: "Centered", desc: "Hero focus", icon: "☷" },
-  { id: "compact", label: "Resume", desc: "Dense CV", icon: "▦" },
+  { id: "standard", label: "Classic", desc: "Single column", icon: "â–¤" },
+  { id: "sidebar", label: "Split Sidebar", desc: "Sticky profile", icon: "â—«" },
+  { id: "bento", label: "Bento Grid", desc: "Modular cards", icon: "âŠž" },
+  { id: "editorial", label: "Editorial", desc: "Two-col rows", icon: "â–¥" },
+  { id: "centered", label: "Centered", desc: "Hero focus", icon: "â˜·" },
+  { id: "compact", label: "Resume", desc: "Dense CV", icon: "â–¦" },
 ];
 
 const BACKGROUND_OPTIONS = [
@@ -112,8 +112,8 @@ const BACKGROUND_OPTIONS = [
 ];
 
 const SPACING_OPTIONS = [
-  { id: "compact", label: "Compact", icon: "−" },
-  { id: "normal", label: "Balanced", icon: "☷" },
+  { id: "compact", label: "Compact", icon: "âˆ’" },
+  { id: "normal", label: "Balanced", icon: "â˜·" },
   { id: "spacious", label: "Airy", icon: "+" },
 ];
 
@@ -164,7 +164,6 @@ function RightSidebar({
             <h3>PORTFOLIO THEMES</h3>
 
             <div className="theme-grid">
-<<<<<<< Updated upstream
               {THEME_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
@@ -186,26 +185,6 @@ function RightSidebar({
                     <strong>{preset.name}</strong>
                     <small>{preset.subtitle}</small>
                   </span>
-=======
-              {[
-                { id: "indigo", label: "Indigo" },
-                { id: "emerald", label: "Emerald" },
-                { id: "sunset", label: "Sunset" },
-                { id: "rose", label: "Rose" },
-                { id: "warm-beige", label: "Warm Beige" },
-                { id: "midnight", label: "Midnight" },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`theme ${item.id} ${
-                    theme === item.id ? "selected-theme" : ""
-                  }`}
-                  aria-pressed={theme === item.id}
-                  onClick={() => setTheme(item.id)}
-                >
-                  {item.label}
->>>>>>> Stashed changes
                 </button>
               ))}
             </div>
@@ -240,7 +219,6 @@ function RightSidebar({
           <>
             <h3>ACCENT COLOR</h3>
 
-<<<<<<< Updated upstream
             <div className="color-options">
               {ACCENT_COLORS.map((color) => (
                 <button
@@ -299,27 +277,6 @@ function RightSidebar({
             </div>
           </>
         )}
-=======
-    <div className="color-options">
-      {[
-        { cls: "purple", hex: "#5968f5", label: "Indigo accent" },
-        { cls: "blue", hex: "#3b82f6", label: "Blue accent" },
-        { cls: "green", hex: "#22c55e", label: "Green accent" },
-        { cls: "orange", hex: "#f97316", label: "Orange accent" },
-        { cls: "pink", hex: "#ec4899", label: "Pink accent" },
-      ].map((c) => (
-        <button
-          key={c.cls}
-          type="button"
-          className={`color-option ${c.cls}`}
-          aria-label={c.label}
-          title={c.label}
-          aria-pressed={accentColor === c.hex}
-          onClick={() => setAccentColor(c.hex)}
-        />
-      ))}
-    </div>
->>>>>>> Stashed changes
 
         {/* BACKGROUND */}
         {activeTab === "BG" && (
@@ -450,7 +407,7 @@ function RightSidebar({
           {/* WEBSITE */}
           <div className="social-link-item">
             <div className="social-link-icon website-icon">
-              <span>⌁</span>
+              <span>âŒ</span>
             </div>
 
             <div className="social-link-field">
@@ -473,7 +430,7 @@ function RightSidebar({
           {/* EMAIL */}
           <div className="social-link-item">
             <div className="social-link-icon email-icon">
-              <span>✉</span>
+              <span>âœ‰</span>
             </div>
 
             <div className="social-link-field">
