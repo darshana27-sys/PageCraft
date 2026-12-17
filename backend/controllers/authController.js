@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const {createUser, getUserByEmail} = require("../models/User");
 
 const register = async (req, res) => {
   try {
@@ -12,7 +12,8 @@ const register = async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({ email });
+    const normalizedEmail = email.trim().tolowercase();
+    const existingUser = await getUserByEmail(normalizedEmail);
 
     if (existingUser) {
       return res.status(409).json({
@@ -22,24 +23,24 @@ const register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const user = await User.create({
+    const result = await createUser({
       name,
-      email,
+      email: normalizedEmail,
       password: hashedPassword,
     });
 
     res.status(201).json({
       message: "User registered successfully",
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-      },
+        id: result.insertedId,
+        name,
+        email: normalizedEmail,
+      }
     });
   } catch (error) {
+    console.error("Registration error:", error.message);
     res.status(500).json({
       message: "Registration failed",
-      error: error.message,
     });
   }
 };
@@ -48,17 +49,24 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(401).json({
-        message: "Invalid email or password",
+    if(!email || !password){
+      return res.status(400).json({
+        message: "Emial and password are required"
       });
+    }
+  
+    const normalizedEmail= email.trim().toLowerCase();
+    const user = await getUserByEmail(normalizedEmail);
+
+    if (!user){
+       return res.status(401).json({
+                message: "Invalid email or password"
+            });
     }
 
     const passwordMatch = await bcrypt.compare(
       password,
-      user.password
+          user.password
     );
 
     if (!passwordMatch) {
@@ -80,12 +88,12 @@ const login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
-      },
+      }
     });
   } catch (error) {
+    console.error("Login error",error.message);
     res.status(500).json({
-      message: "Login failed",
-      error: error.message,
+      message: "Login failed"
     });
   }
 };

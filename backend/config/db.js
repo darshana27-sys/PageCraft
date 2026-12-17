@@ -1,6 +1,6 @@
 const { MongoClient } = require ("mongodb");
 
-const client = new MongoClient (process.env.MONGODB_URI);
+const client = new MongoClient (process.env.MONGO_URI);
 
 async function connectDB() {
     try{

@@ -15,8 +15,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-connectDB();
-
 app.get("/", (req, res) => {
     res.send("THIS IS MY NEW SERVER");
 });
@@ -38,7 +36,17 @@ app.get("/api/auth-test", authMiddleware, (req, res) => {
         user: req.user
     });
 });
- 
-app.listen(PORT,()=>{
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+
+async function startServer(){
+    try{
+        await connectDB();
+
+        app.listen(PORT, ()=>{
+            console.log(`Server running on http://localhost:${PORT}`)
+        });
+    }catch (error){
+        console.error("Server startup failed:",error.message);
+        process.exit(1);
+    }
+}
+startServer();
