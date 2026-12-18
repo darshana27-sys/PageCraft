@@ -158,12 +158,14 @@ function Settings({ setPage, onPortfoliosChange }) {
                       updateField("defaultTheme", e.target.value)
                     }
                   >
-                    <option value="indigo">Indigo</option>
-                    <option value="emerald">Emerald</option>
-                    <option value="sunset">Sunset</option>
-                    <option value="rose">Rose</option>
-                    <option value="warm-beige">Warm Beige</option>
-                    <option value="midnight">Midnight (Dark)</option>
+                    <option value="albaster">Albaster</option>
+                    <option value="sage">Sage & linen</option>
+                    <option value="terracotta">Warm Sand</option>
+                    <option value="rose">Blush Rose</option>
+                    <option value="oceanic">Sky Breeze</option>
+                    <option value="slate">Minimal Slate</option>
+                    <option value="obsidian">Cyber Grid</option>
+                    <option value="midnight">Aurora Velvet</option>
                   </select>
                 </div>
 
@@ -174,10 +176,12 @@ function Settings({ setPage, onPortfoliosChange }) {
                     value={form.defaultFont}
                     onChange={(e) => updateField("defaultFont", e.target.value)}
                   >
-                    <option value="inter">Inter (Sans)</option>
-                    <option value="poppins">Poppins</option>
-                    <option value="serif">Georgia (Serif)</option>
-                    <option value="mono">Monospace</option>
+                    <option value="inter">Inter</option>
+                    <option value="jakarta">Plus Jakarta</option>
+                    <option value="grotesk">Space Grotesk</option>
+                    <option value="playfair">Playfair</option>
+                    <option value="dmsans">DM Sans</option>
+                    <option value="jetbrains">JetBrains Mono</option> 
                   </select>
                 </div>
 
@@ -191,9 +195,11 @@ function Settings({ setPage, onPortfoliosChange }) {
                     }
                   >
                     <option value="standard">Standard</option>
+                    <option value="sidebar">Split Sidebar</option>
+                    <option value="bento">Bento Grid</option>
+                    <option value="editorial">Editorial</option>
                     <option value="centered">Centered</option>
                     <option value="compact">Compact</option>
-                    <option value="wide">Wide</option>
                   </select>
                 </div>
               </div>

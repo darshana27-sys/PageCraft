@@ -3071,7 +3071,7 @@ SPACIOUS SPACING
 
   text-align: center;
 
-  background: rgba(255, 255, 255, 0.96);
+  background: transparent;
   border: 1px solid #e7e9f2;
   border-radius: 20px;
 
@@ -3138,7 +3138,7 @@ SPACIOUS SPACING
 
 /* Remove the outer portfolio box when canvas is empty */
 .portfolio-page.empty-page {
-  background: transparent;
+  background: var(--portfolio-bg, #ffffff);
   border: none;
   box-shadow: none;
 }

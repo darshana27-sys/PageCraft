@@ -1,122 +1,102 @@
 ﻿import { useEffect, useState } from "react";
+import { fetchPortfolios } from "../services/portfolioApi";
 
 function MyPortfolios() {
-  const [previewImage, setPreviewImage] =
-    useState("");
-
-  const [hasPortfolio, setHasPortfolio] =
-    useState(false);
-
-  const [portfolioTitle, setPortfolioTitle] =
-    useState("My Dev Portfolio");
+  const [portfolios, setPortfolios] = useState([]);
+const [statusFilter, setStatusFilter] = useState("All");
+const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const savedImage =
-      localStorage.getItem(
-        "portfolioPreview"
-      );
+  fetchPortfolios()
+    .then((data) => {
+      setPortfolios(data);
+    })
+    .catch((error) => {
+      console.error("Failed to load portfolios:", error);
+    })
+    .finally(() => {
+      setLoading(false);
+    });
+}, []);
 
-    const savedPortfolio =
-      localStorage.getItem(
-        "portfolioData"
-      );
-
-    setPreviewImage(
-      savedImage || ""
-    );
-
-    setHasPortfolio(
-      !!savedPortfolio
-    );
-
-    if (savedPortfolio) {
-      try {
-        const parsed = JSON.parse(savedPortfolio);
-        setPortfolioTitle(
-          parsed.portfolioName ||
-            parsed.profileName ||
-            "My Dev Portfolio"
-        );
-      } catch {
-        /* noop */
-      }
-    }
-  }, []);
+const filteredPortfolios = portfolios.filter((portfolio) => {
+  if (statusFilter === "All") return true;
+  return portfolio.status === statusFilter;
+});
 
   return (
     <div className="my-portfolios-page">
 
       <h1>My Portfolios</h1>
 
+      <div className="filter-pills">
+  {["All", "Published", "Draft"].map((tab) => (
+    <button
+      key={tab}
+      className={`filter-pill ${
+        statusFilter === tab ? "active" : ""
+      }`}
+      onClick={() => setStatusFilter(tab)}
+    >
+      {tab === "Draft" ? "Drafts" : tab}
+    </button>
+  ))}
+</div>
+
       <div className="portfolio-grid">
 
-        {hasPortfolio && (
-          <div className="portfolio-card">
+        {loading ? (
+  <p>Loading portfolios...</p>
+) : filteredPortfolios.length > 0 ? (
+  filteredPortfolios.map((portfolio) => (
+    <div className="portfolio-card" key={portfolio.id}>
 
-            <div className="portfolio-preview-image">
-
-              {previewImage ? (
-                <img
-                  src={previewImage}
-                  alt={portfolioTitle}
-                />
-              ) : (
-                <div className="portfolio-preview-empty">
-                  {portfolioTitle}
-                </div>
-              )}
-
-            </div>
-
-            <div className="portfolio-card-info">
-
-              <h3>
-                {portfolioTitle}
-              </h3>
-
-              <p>
-                Saved portfolio
-              </p>
-
-            </div>
-
-            <div className="portfolio-card-actions">
-
-              <button
-                onClick={() => {
-                  window.location.href =
-                    "/?edit=true";
-                }}
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() => {
-                  window.location.href =
-                    "/p/my-dev-portfolio";
-                }}
-              >
-                View
-              </button>
-
-            </div>
-
-            <div className="filter-pills">
-              {["All", "Published", "Draft"].map((tab) => (
-                <button
-                  key={tab}
-                  className={`filter-pill ${
-                    statusFilter === tab ? "active" : ""
-                  }`}
-                  onClick={() => setStatusFilter(tab)}
-                >
-                  {tab === "Draft" ? "Drafts" : tab}
-                </button>
-              ))}
-            </div>
+      <div className="portfolio-preview-image">
+        {portfolio.preview ? (
+          <img
+            src={portfolio.preview}
+            alt={portfolio.title || "Portfolio"}
+          />
+        ) : (
+          <div className="portfolio-preview-empty">
+            {portfolio.title || portfolio.portfolioName || "My Dev Portfolio"}
           </div>
         )}
+      </div>
+
+      <div className="portfolio-card-info">
+        <h3>
+          {portfolio.title || portfolio.portfolioName || "My Dev Portfolio"}
+        </h3>
+        <p>{portfolio.status}</p>
+      </div>
+
+      <div className="portfolio-card-actions">
+        <button
+          onClick={() => {
+            window.location.href =
+              `/editor?edit=true&portfolioId=${portfolio.id}`;
+          }}
+        >
+          Edit
+        </button>
+
+        {portfolio.published && (
+          <button
+            onClick={() => {
+              window.location.href = `/p/${portfolio.slug}`;
+            }}
+          >
+            View
+          </button>
+        )}
+      </div>
+
+    </div>
+  ))
+) : (
+  <p>No portfolios found.</p>
+)}
 
         <div className="create-portfolio-card">
 

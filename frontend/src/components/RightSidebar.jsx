@@ -1,6 +1,6 @@
 ﻿import { useState } from "react";
 
-const THEME_PRESETS = [
+export const THEME_PRESETS = [
   {
     id: "alabaster",
     name: "Alabaster",

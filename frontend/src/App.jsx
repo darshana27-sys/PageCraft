@@ -1,17 +1,29 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import { fetchPortfolios, fetchPortfolioById, createPortfolio, updatePortfolio,  publishPortfolioApi } from "./services/portfolioApi";
 import "./App.css";
 
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
-import RightSidebar from "./components/RightSidebar";
+import RightSidebar, {THEME_PRESETS} from "./components/RightSidebar";
 
 import PublishPage from "./pages/PublishPage";
 import PublicPortfolio from "./pages/PublicPortfolio";
 import MyPortfolios from "./pages/MyPortfolios";
 import PublishedPortfolios from "./pages/PublishedPortfolios";
+import Templates from "./pages/Templates";
+import Settings from "./pages/Settings";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Landing from "./pages/Landing";
+import Dashboard from "./pages/Dashboard";
 
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import {
+  getSettings,
+  getPortfolios,
+  saveOrUpdatePortfolio,
+} from "./utils/portfolioStore";
 
 const DEFAULT_SOCIALS = {
   github: "",
@@ -38,6 +50,7 @@ function App() {
   });
 
   const [portfolioName, setPortfolioName] = useState("My Dev Portfolio");
+  const [portfolios, setPortfolios] = useState(() => getPortfolios());
   const [blocks, setBlocks] = useState([]);
   const [selectedBlockId, setSelectedBlockId] = useState(null);
 
@@ -58,6 +71,18 @@ function App() {
     setSaveStatus("Unsaved");
   };
 
+useEffect(() => {
+  if (!localStorage.getItem("token")) return;
+
+  fetchPortfolios()
+    .then((data) => {
+      setPortfolios(data);
+    })
+    .catch((error) => {
+      console.error("Failed to load MongoDB portfolios:", error);
+    });
+}, []);
+
   // Check if user clicked EDIT from My Portfolios
   const editMode =
     new URLSearchParams(window.location.search).get("edit") === "true";
@@ -66,12 +91,14 @@ function App() {
   // LOAD DATA
   // --------------------------------
   useEffect(() => {
+    const loadData = async () => {
   try {
     if (editMode) {
-      const savedPortfolio = localStorage.getItem("portfolioData");
+      const portfolioId = new URLSearchParams(window.location.search).get("portfolioId");
 
-      if (savedPortfolio) {
-        const data = JSON.parse(savedPortfolio);
+      const data = await fetchPortfolioById(portfolioId);
+
+      if (data) {
 
         const loadedBlocks = data.blocks || [];
         const loadedTheme = data.theme || "alabaster";
@@ -166,39 +193,59 @@ function App() {
         phone: "",
       };
 
-      isRestoringRef.current = true;
-      setPortfolioName("My Dev Portfolio");
-      setBlocks([]);
-      setTheme("alabaster");
-      setFont("inter");
-      setAccentColor("#18181b");
-      setLayout("standard");
-      setSpacing("normal");
-      setBackground("#ffffff");
-      setSocialLinks(emptySocials);
+      const settings = getSettings();
 
-      setHistory([
-        {
-          portfolioName: "My Dev Portfolio",
-          blocks: [],
-          theme: "alabaster",
-          font: "inter",
-          accentColor: "#18181b",
-          layout: "standard",
-          spacing: "normal",
-          background: "#ffffff",
-          socialLinks: emptySocials,
-        },
-      ]);
-      setHistoryIndex(0);
+const newPortfolioName = "My Dev Portfolio";
+const newTheme = settings.defaultTheme || "alabaster";
+const newFont = settings.defaultFont || "inter";
+const newLayout = settings.defaultLayout || "standard";
+
+const selectedTheme =
+  THEME_PRESETS.find((preset) => preset.id === newTheme) ||
+  THEME_PRESETS[0];
+
+localStorage.setItem("profileName", settings.name || "");
+localStorage.setItem("profileTitle", settings.role || "");
+localStorage.setItem("aboutText", settings.bio || "");
+localStorage.setItem("contactEmail", settings.email || "");
+
+isRestoringRef.current = true;
+
+setPortfolioName(newPortfolioName);
+setBlocks([]);
+setTheme(newTheme);
+setFont(newFont);
+setAccentColor(selectedTheme.accent);
+setLayout(newLayout);
+setSpacing("normal");
+setBackground(selectedTheme.bg);
+setSocialLinks(emptySocials);
+
+setHistory([
+  {
+    portfolioName: newPortfolioName,
+    blocks: [],
+    theme: newTheme,
+    font: newFont,
+    accentColor: selectedTheme.accent,
+    layout: newLayout,
+    spacing: "normal",
+    background: selectedTheme.bg,
+    socialLinks: emptySocials,
+  },
+]);
+
+setHistoryIndex(0);
     }
-  } catch (error) {
-    console.error("Failed to load portfolio:", error);
-  }
+      } catch (error) {
+      console.error("Failed to load portfolio:", error);
+    } finally {
+      setIsLoaded(true);
+    }
+  };
 
-  setIsLoaded(true);
+  loadData();
 }, [editMode]);
-
   // --------------------------------
   // HISTORY (UNDO / REDO)
   // --------------------------------
@@ -381,6 +428,52 @@ function App() {
     setCanvasVersion((v) => v + 1);
     markUnsaved();
   };
+
+  const handleUseTemplate = (template) => {
+    const config = template.config;
+    const content = config.content;
+    const base = Date.now();
+
+    const newBlocks = config.blocks.map((type, index) => ({
+      id: base + index + 1,
+      type,
+    }));
+
+    // Apply editor settings
+    setTheme(config.theme);
+    setFont(config.font);
+    setAccentColor(config.accentColor);
+    setLayout(config.layout);
+    setSpacing(config.spacing);
+    setBackground(config.background);
+    setSocialLinks(config.socialLinks);
+
+    // Apply portfolio content
+    setPortfolioName(`${content.profileName} Portfolio`);
+    setBlocks(newBlocks);
+
+    // Store content for PortfolioCanvas
+    localStorage.setItem("profileName", content.profileName || "");
+    localStorage.setItem("profileTitle", content.profileTitle || "");
+    localStorage.removeItem("profileImage");
+    localStorage.setItem("aboutHeading", content.aboutHeading || "");
+    localStorage.setItem("aboutText", content.aboutText || "");
+    localStorage.setItem("skills", JSON.stringify(content.skills || []));
+    localStorage.setItem("projects", JSON.stringify(content.projects || []));
+    localStorage.setItem("experiences", JSON.stringify(content.experiences || []));
+    localStorage.setItem("education", JSON.stringify(content.education || []));
+    localStorage.setItem("contactEmail", content.contactEmail || "");
+    localStorage.setItem("contactPhone", content.contactPhone || "");
+    localStorage.setItem("contactGithub", config.socialLinks.github || "");
+    localStorage.setItem("contactLinkedin", config.socialLinks.linkedin || "");
+
+    setCanvasVersion((v) => v + 1);
+    markUnsaved();
+
+    // Return to editor
+    window.history.pushState({}, "", "/");
+  };
+
  
   // --------------------------------
   // ADD BLOCK
@@ -563,6 +656,30 @@ function App() {
       };
 
       const editId = new URLSearchParams(window.location.search).get("portfolioId");
+
+      let portfolioId = editId;
+
+const portfolioPayload = {
+  ...portfolioData,
+  title: displayName,
+  name: displayName,
+  preview: previewImage,
+};
+
+if (editId) {
+  await updatePortfolio(editId, portfolioPayload);
+} else {
+  const result = await createPortfolio(portfolioPayload);
+  portfolioId = result.portfolioId;
+}
+
+if (!portfolioId) {
+  throw new Error("Portfolio ID was not received from MongoDB");
+}
+
+await publishPortfolioApi(portfolioId);
+const updatedPortfolios = await fetchPortfolios();
+setPortfolios(updatedPortfolios);
       let finalSlug = "";
 
       if (editId) {
@@ -590,7 +707,7 @@ function App() {
           });
         }
       } else {
-        const newId = Date.now().toString();
+        const newId = portfolioId;
         finalSlug = makeSlug(displayName, newId);
         existing.push({
           id: newId,
@@ -721,15 +838,102 @@ function App() {
   // --------------------------------
   // PAGE ROUTES
   // --------------------------------
-  if (!isLoaded) {
-  return null;
-  }
+ const setPage = (page) => {
+  const routes = {
+    dashboard: "/dashboard",
+    templates: "/templates",
+    portfolios: "/my-portfolios",
+    settings: "/settings",
+    published: "/published-portfolios",
+    editor: "/editor",
+  };
+
+  window.location.href = routes[page] || "/dashboard";
+};
 
   const path = window.location.pathname;
+  if (path === "/login") {
+    return <Login />;
+  }
 
+  if (path === "/register") {
+   return <Register />;
+}
+
+if (path === "/") {
+  return <Landing />;
+}
+
+if (!localStorage.getItem("token") &&
+    path !== "/login" &&
+    path !== "/register" &&
+    path !=="/") {
+  window.location.href = "/login";
+  return null;
+}
+
+  if (!isLoaded) {
+    return null;
+  }
+
+ if (path !== "/editor" &&
+    path !== "/dashboard" &&
+    path !== "/my-portfolios" &&
+    path !== "/templates" &&
+    path !== "/settings" &&
+    path !== "/published-portfolios" &&
+    !path.startsWith("/p/")) {
+  window.location.href = "/editor";
+  return null;
+}
+
+if (path === "/dashboard") {
+  return (
+    <Dashboard
+      setPage={setPage}
+      portfolios={portfolios}
+      onPortfoliosChange={(updated) => setPortfolios(updated)}
+      onCreateNew={() => setPage("editor")}
+      onEditPortfolio={(portfolio) => {
+  window.location.href = `/editor?edit=true&portfolioId=${portfolio.id}`;
+}}
+      onViewPortfolio={(portfolio) => {
+  window.location.href = `/p/${portfolio.slug}`;
+}}
+onCopyShareUrl={(portfolio) => {
+  const shareUrl = `${window.location.origin}/p/${portfolio.slug}`;
+  navigator.clipboard.writeText(shareUrl);
+}}
+onNotify={(message) => {
+  alert(message);
+}}
+    />
+  );
+}
   if (path === "/my-portfolios") {
     return <MyPortfolios />;
   }
+
+  if (path === "/templates") {
+  return <Templates onUseTemplate={handleUseTemplate}/>;
+  }
+
+  if (path === "/settings") {
+  return (
+    <Settings
+      setPage={(page) => {
+        const routes = {
+          dashboard: "/",
+          portfolios: "/my-portfolios",
+          templates: "/templates",
+          settings: "/settings",
+        };
+
+        window.location.href = routes[page] || "/";
+      }}
+    />
+  );
+}
 
   if (path === "/published-portfolios") {
     return <PublishedPortfolios />;
@@ -854,13 +1058,25 @@ function App() {
             ðŸŒ Published
           </button>
 
+                      <button
+            className="logout-button"
+            onClick={() => {
+              localStorage.removeItem("token");
+              localStorage.removeItem("user");
+              window.location.href = "/login";
+            }}
+          >
+            Logout
+          </button>
+
+
           <button
             className="undo-button"
             title="Undo"
             disabled={historyIndex <= 0}
             onClick={handleUndo}
           >
-            â†¶
+          ↶
           </button>
 
           <button
@@ -869,7 +1085,7 @@ function App() {
             disabled={historyIndex >= history.length - 1}
             onClick={handleRedo}
           >
-            â†·
+           ↷
           </button>
 
           <span
@@ -1015,7 +1231,6 @@ function App() {
           }}
         />
       </div>
-      {toastBanner}
     </div>
   );
 }

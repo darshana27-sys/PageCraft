@@ -1,6 +1,8 @@
 .settings-page {
   padding: 26px 32px 48px;
-  max-width: 920px;
+  width: 100%;
+  max-width: 1100px;
+  margin-left: 0;
 }
 
 .settings-header {
@@ -221,4 +223,16 @@
     flex-direction: column;
     align-items: flex-end;
   }
+}
+
+.dashboard-main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.settings-page {
+  width: 100%;
+  max-width: 1100px;
 }

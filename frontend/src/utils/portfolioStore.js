@@ -6,7 +6,7 @@ export const DEFAULT_SETTINGS = {
   email: "",
   role: "",
   bio: "",
-  defaultTheme: "indigo",
+  defaultTheme: "albaster",
   defaultFont: "inter",
   defaultLayout: "standard",
 };

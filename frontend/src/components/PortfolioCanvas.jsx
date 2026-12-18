@@ -104,6 +104,8 @@ function PortfolioCanvas({
     () => localStorage.getItem("profileImage") || null
   );
 
+  const [imageError, setImageError] = useState("");
+  
   useEffect(() => {
     localStorage.setItem("profileName", profileName);
   }, [profileName]);

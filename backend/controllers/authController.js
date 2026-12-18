@@ -12,7 +12,7 @@ const register = async (req, res) => {
       });
     }
 
-    const normalizedEmail = email.trim().tolowercase();
+    const normalizedEmail = email.trim().toLowerCase();
     const existingUser = await getUserByEmail(normalizedEmail);
 
     if (existingUser) {
@@ -51,7 +51,7 @@ const login = async (req, res) => {
 
     if(!email || !password){
       return res.status(400).json({
-        message: "Emial and password are required"
+        message: "Email and password are required"
       });
     }
   
