@@ -1,4 +1,5 @@
 import React from "react";
+import { X } from "lucide-react";
 import { getSettings } from "../../utils/portfolioStore";
 import "../../styles/dashboard/Topbar.css";
 
@@ -39,7 +40,7 @@ function Topbar({
               aria-label="Clear search"
               title="Clear search"
             >
-              ×
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>

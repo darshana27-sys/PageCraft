@@ -1,3 +1,4 @@
+import { ArrowUp, ArrowDown, Trash2, Camera, Globe, Mail, X, ArrowUpRight, Link2, Phone, GripVertical, Sparkles, Plus } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
 function parseHexColor(hex) {
@@ -83,15 +84,9 @@ function PortfolioCanvas({
   spacing,
   background,
   socialLinks,
-<<<<<<< Updated upstream
   previewMode,
   onDirty,
   onLoadStarter,
-=======
-  initialContent = {},
-  onContentChange,
-  previewMode = false,
->>>>>>> Stashed changes
 }) {
 
   // =========================
@@ -99,7 +94,6 @@ function PortfolioCanvas({
   // =========================
 
   const [profileName, setProfileName] = useState(
-<<<<<<< Updated upstream
     () => localStorage.getItem("profileName") || "Your Name"
   );
 
@@ -111,6 +105,8 @@ function PortfolioCanvas({
     () => localStorage.getItem("profileImage") || null
   );
 
+  const [imageError, setImageError] = useState("");
+  
   useEffect(() => {
     localStorage.setItem("profileName", profileName);
   }, [profileName]);
@@ -136,135 +132,6 @@ function PortfolioCanvas({
       return words[0].charAt(0).toUpperCase();
     }
 
-=======
-    initialContent.profileName || "Your Name"
-  );
-  const [profileTitle, setProfileTitle] = useState(
-    initialContent.profileTitle || "Your Professional Title"
-  );
-  const [profileImage, setProfileImage] = useState(
-    initialContent.profileImage || null
-  );
-  const [imageError, setImageError] = useState("");
-
-  // =========================
-  // ABOUT
-  // =========================
-
-  const [aboutHeading, setAboutHeading] = useState(
-    initialContent.aboutHeading || "About Me"
-  );
-  const [aboutText, setAboutText] = useState(
-    initialContent.aboutText || "Add a short introduction about yourself..."
-  );
-
-  // =========================
-  // CONTACT
-  // =========================
-
-  const [contactEmail, setContactEmail] = useState(
-    initialContent.contactEmail || "alex@example.com"
-  );
-  const [contactPhone, setContactPhone] = useState(
-    initialContent.contactPhone || "+1 (555) 234-5678"
-  );
-
-  // =========================
-  // SKILLS
-  // =========================
-
-  const [skills, setSkills] = useState(
-    Array.isArray(initialContent.skills) && initialContent.skills.length > 0
-      ? initialContent.skills
-      : ["Add Skill"]
-  );
-
-  // =========================
-  // PROJECTS
-  // =========================
-
-  const [projects, setProjects] = useState(
-    Array.isArray(initialContent.projects) && initialContent.projects.length > 0
-      ? initialContent.projects
-      : [
-          {
-            id: 1,
-            title: "Project Title",
-            description: "Add a description of your project...",
-          },
-        ]
-  );
-
-  // =========================
-  // EXPERIENCE
-  // =========================
-
-  const [experiences, setExperiences] = useState(
-    Array.isArray(initialContent.experiences) &&
-      initialContent.experiences.length > 0
-      ? initialContent.experiences
-      : [
-          {
-            id: 1,
-            title: "Job Title",
-            details: "Company Name · Start Year — End Year",
-          },
-        ]
-  );
-
-  // =========================
-  // EDUCATION
-  // =========================
-
-  const [education, setEducation] = useState(
-    Array.isArray(initialContent.education) &&
-      initialContent.education.length > 0
-      ? initialContent.education
-      : [
-          {
-            id: 1,
-            degree: "Degree / Course",
-            details: "Institution Name · Start Year — End Year",
-          },
-        ]
-  );
-
-  useEffect(() => {
-    if (previewMode || !onContentChange) return;
-    onContentChange({
-      profileName,
-      profileTitle,
-      profileImage,
-      aboutHeading,
-      aboutText,
-      contactEmail,
-      contactPhone,
-      skills,
-      projects,
-      experiences,
-      education,
-    });
-  }, [
-    previewMode,
-    onContentChange,
-    profileName,
-    profileTitle,
-    profileImage,
-    aboutHeading,
-    aboutText,
-    contactEmail,
-    contactPhone,
-    skills,
-    projects,
-    experiences,
-    education,
-  ]);
-
-  const getInitials = (name) => {
-    const words = name.trim().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return "A";
-    if (words.length === 1) return words[0].charAt(0).toUpperCase();
->>>>>>> Stashed changes
     return (
       words[0].charAt(0) + words[words.length - 1].charAt(0)
     ).toUpperCase();
@@ -272,18 +139,13 @@ function PortfolioCanvas({
 
   const handleProfileImageChange = (event) => {
     const file = event.target.files?.[0];
-<<<<<<< Updated upstream
 
     if (!file) return;
 
-=======
-    if (!file) return;
->>>>>>> Stashed changes
     if (!file.type.startsWith("image/")) {
       setImageError("Please select a valid image file (PNG, JPG, WebP).");
       return;
     }
-<<<<<<< Updated upstream
 
     const reader = new FileReader();
 
@@ -292,17 +154,6 @@ function PortfolioCanvas({
       onDirty?.();
     };
 
-=======
-    if (file.size > 2 * 1024 * 1024) {
-      setImageError("Image must be under 2 MB.");
-      return;
-    }
-    setImageError("");
-    const reader = new FileReader();
-    reader.onload = () => {
-      setProfileImage(reader.result);
-    };
->>>>>>> Stashed changes
     reader.readAsDataURL(file);
   };
 
@@ -311,7 +162,6 @@ function PortfolioCanvas({
     onDirty?.();
   };
 
-<<<<<<< Updated upstream
   const normalizeUrl = (url) => {
     if (!url) return "";
 
@@ -440,12 +290,6 @@ function PortfolioCanvas({
     );
   }, [projects]);
 
-=======
-  const addSkill = () => {
-    setSkills((currentSkills) => [...currentSkills, "New Skill"]);
-  };
-
->>>>>>> Stashed changes
   const addProject = () => {
     setProjects((currentProjects) => [
       ...currentProjects,
@@ -461,7 +305,6 @@ function PortfolioCanvas({
     onDirty?.();
   };
 
-<<<<<<< Updated upstream
   // =========================
   // EXPERIENCE
   // =========================
@@ -490,8 +333,6 @@ function PortfolioCanvas({
     );
   }, [experiences]);
 
-=======
->>>>>>> Stashed changes
   const addExperience = () => {
     setExperiences((currentExperiences) => [
       ...currentExperiences,
@@ -507,7 +348,6 @@ function PortfolioCanvas({
     onDirty?.();
   };
 
-<<<<<<< Updated upstream
   // =========================
   // EDUCATION
   // =========================
@@ -535,8 +375,6 @@ function PortfolioCanvas({
     );
   }, [education]);
 
-=======
->>>>>>> Stashed changes
   const addEducation = () => {
     setEducation((currentEducation) => [
       ...currentEducation,
@@ -555,7 +393,6 @@ function PortfolioCanvas({
   // DELETE BLOCK
   // =========================
 
-<<<<<<< Updated upstream
   const handleDeleteBlock = useCallback(
     (blockId) => {
       const confirmed = window.confirm(
@@ -569,23 +406,12 @@ function PortfolioCanvas({
     },
     [deleteBlock, setSelectedBlockId]
   );
-=======
-  const handleDeleteBlock = (blockId) => {
-    const confirmed = window.confirm("Delete this block?");
-    if (!confirmed) return;
-    deleteBlock(blockId);
-    setSelectedBlockId(null);
-  };
->>>>>>> Stashed changes
 
   useEffect(() => {
     if (previewMode) return;
     const handleKeyDown = (event) => {
       if (!selectedBlockId) return;
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
       const activeElement = document.activeElement;
       if (activeElement && activeElement.isContentEditable) return;
       if (event.key === "Delete") {
@@ -603,11 +429,7 @@ function PortfolioCanvas({
         handleKeyDown
       );
     };
-<<<<<<< Updated upstream
   }, [selectedBlockId, handleDeleteBlock]);
-=======
-  }, [selectedBlockId, previewMode, deleteBlock, setSelectedBlockId]);
->>>>>>> Stashed changes
 
   // =========================
   // TEXT SELECTION
@@ -615,10 +437,7 @@ function PortfolioCanvas({
 
   const selectTextOnFocus = (event) => {
     if (previewMode) return;
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
     const selection = window.getSelection();
     const range = document.createRange();
     range.selectNodeContents(event.target);
@@ -639,17 +458,12 @@ function PortfolioCanvas({
 
     const handleDrop = (event) => {
       event.preventDefault();
-<<<<<<< Updated upstream
 
       const canvasIndex =
         event.dataTransfer.getData("canvasIndex");
 
       if (canvasIndex === "") return;
 
-=======
-      const canvasIndex = event.dataTransfer.getData("canvasIndex");
-      if (canvasIndex === "") return;
->>>>>>> Stashed changes
       const fromIndex = Number(canvasIndex);
       if (!Number.isNaN(fromIndex) && fromIndex !== index) {
         moveBlock(fromIndex, index);
@@ -657,16 +471,10 @@ function PortfolioCanvas({
     };
 
     const deleteButton =
-<<<<<<< Updated upstream
       !previewMode &&
       selectedBlockId === block.id ? (
         <div
           className="block-toolbar delete-block-button"
-=======
-      !previewMode && selectedBlockId === block.id ? (
-        <button
-          className="delete-block-button"
->>>>>>> Stashed changes
           onMouseDown={(event) => {
             event.stopPropagation();
           }}
@@ -681,7 +489,7 @@ function PortfolioCanvas({
               moveBlock(index, index - 1);
             }}
           >
-            ↑
+            <ArrowUp size={14} aria-hidden="true" />
           </button>
 
           <button
@@ -694,7 +502,7 @@ function PortfolioCanvas({
               moveBlock(index, index + 1);
             }}
           >
-            ↓
+            <ArrowDown size={14} aria-hidden="true" />
           </button>
 
           <button
@@ -706,7 +514,7 @@ function PortfolioCanvas({
               handleDeleteBlock(block.id);
             }}
           >
-            🗑️
+            <Trash2 size={14} aria-hidden="true" />
           </button>
         </div>
       ) : null;
@@ -726,13 +534,9 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
@@ -746,14 +550,10 @@ function PortfolioCanvas({
               }`}
               onClick={(event) => {
                 event.stopPropagation();
-<<<<<<< Updated upstream
 
                 if (previewMode) {
                   event.preventDefault();
                 }
-=======
-                if (previewMode) event.preventDefault();
->>>>>>> Stashed changes
               }}
             >
               {profileImage ? (
@@ -769,9 +569,8 @@ function PortfolioCanvas({
               )}
 
               {!previewMode && (
-<<<<<<< Updated upstream
                 <div className="profile-overlay">
-                  📷
+                  <Camera size={18} aria-hidden="true" />
                   <span>Change photo</span>
                 </div>
               )}
@@ -783,20 +582,6 @@ function PortfolioCanvas({
                   onChange={handleProfileImageChange}
                   hidden
                 />
-=======
-                <>
-                  <div className="profile-overlay">
-                    📷
-                    <span>Change photo</span>
-                  </div>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleProfileImageChange}
-                    hidden
-                  />
-                </>
->>>>>>> Stashed changes
               )}
             </label>
 
@@ -828,11 +613,7 @@ function PortfolioCanvas({
           <div className="header-info">
             <h1
               contentEditable={!previewMode}
-<<<<<<< Updated upstream
               suppressContentEditableWarning
-=======
-              suppressContentEditableWarning={true}
->>>>>>> Stashed changes
               onFocus={selectTextOnFocus}
               onBlur={(event) => {
                 setProfileName(event.currentTarget.textContent || "");
@@ -843,62 +624,27 @@ function PortfolioCanvas({
 
             <p
               contentEditable={!previewMode}
-<<<<<<< Updated upstream
               suppressContentEditableWarning
               onFocus={selectTextOnFocus}
               onBlur={(event) => {
                 setProfileTitle(
                   event.currentTarget.textContent || ""
                 );
-=======
-              suppressContentEditableWarning={true}
-              onFocus={selectTextOnFocus}
-              onBlur={(event) => {
-                setProfileTitle(event.currentTarget.textContent || "");
->>>>>>> Stashed changes
               }}
             >
               {profileTitle}
             </p>
 
             <div className="social-icons">
-<<<<<<< Updated upstream
 
               <a
                 href={
                   normalizeUrl(socialLinks.github) || "#"
                 }
-=======
-              <a
-                href={socialLinks.github || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(event) => {
                   event.stopPropagation();
-                  if (!socialLinks.github) event.preventDefault();
-                }}
-                title="GitHub"
-              >
-                <svg
-                  className="github-icon"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.77.11 3.06.73.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.56A10.99 10.99 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
-                  />
-                </svg>
-              </a>
-
-              <a
-                href={socialLinks.linkedin || "#"}
->>>>>>> Stashed changes
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => {
-                  event.stopPropagation();
-<<<<<<< Updated upstream
 
                   if (!socialLinks.github) {
                     event.preventDefault();
@@ -951,7 +697,7 @@ function PortfolioCanvas({
                 }}
                 title="Website"
               >
-                🌐
+                <Globe size={16} aria-hidden="true" />
               </a>
 
               <a
@@ -966,42 +712,12 @@ function PortfolioCanvas({
                   if (!socialLinks.email) {
                     event.preventDefault();
                   }
-=======
-                  if (!socialLinks.linkedin) event.preventDefault();
-                }}
-                title="LinkedIn"
-              >
-                in
-              </a>
-
-              <a
-                href={socialLinks.website || "#"}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (!socialLinks.website) event.preventDefault();
-                }}
-                title="Website"
-              >
-                🌐
-              </a>
-
-              <a
-                href={socialLinks.email ? `mailto:${socialLinks.email}` : "#"}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (!socialLinks.email) event.preventDefault();
->>>>>>> Stashed changes
                 }}
                 title="Email"
               >
-                ✉
+                <Mail size={16} aria-hidden="true" />
               </a>
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
             </div>
           </div>
         </section>
@@ -1012,15 +728,10 @@ function PortfolioCanvas({
     if (block.type === "About") {
       return (
         <section
-<<<<<<< Updated upstream
           className={`portfolio-section section-about ${
             selectedBlockId === block.id
               ? "selected-block"
               : ""
-=======
-          className={`portfolio-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
->>>>>>> Stashed changes
           }`}
           key={block.id}
           draggable={!previewMode}
@@ -1030,32 +741,21 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
 
           <h2
             contentEditable={!previewMode}
-<<<<<<< Updated upstream
             suppressContentEditableWarning
             onFocus={selectTextOnFocus}
             onBlur={(event) => {
               setAboutHeading(
                 event.currentTarget.textContent || ""
               );
-=======
-            suppressContentEditableWarning={true}
-            onFocus={selectTextOnFocus}
-            onBlur={(event) => {
-              setAboutHeading(event.currentTarget.textContent || "");
->>>>>>> Stashed changes
             }}
           >
             {aboutHeading}
@@ -1063,19 +763,12 @@ function PortfolioCanvas({
 
           <p
             contentEditable={!previewMode}
-<<<<<<< Updated upstream
             suppressContentEditableWarning
             onFocus={selectTextOnFocus}
             onBlur={(event) => {
               setAboutText(
                 event.currentTarget.textContent || ""
               );
-=======
-            suppressContentEditableWarning={true}
-            onFocus={selectTextOnFocus}
-            onBlur={(event) => {
-              setAboutText(event.currentTarget.textContent || "");
->>>>>>> Stashed changes
             }}
           >
             {aboutText}
@@ -1088,15 +781,10 @@ function PortfolioCanvas({
     if (block.type === "Skills") {
       return (
         <section
-<<<<<<< Updated upstream
           className={`portfolio-section section-skills ${
             selectedBlockId === block.id
               ? "selected-block"
               : ""
-=======
-          className={`portfolio-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
->>>>>>> Stashed changes
           }`}
           key={block.id}
           draggable={!previewMode}
@@ -1106,13 +794,9 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
@@ -1124,7 +808,6 @@ function PortfolioCanvas({
               <div className="skill-item" key={skillIndex}>
                 <span
                   contentEditable={!previewMode}
-<<<<<<< Updated upstream
                   suppressContentEditableWarning
                   onFocus={selectTextOnFocus}
                   onBlur={(event) => {
@@ -1138,15 +821,6 @@ function PortfolioCanvas({
                           index === skillIndex
                             ? value
                             : item
-=======
-                  suppressContentEditableWarning={true}
-                  onFocus={selectTextOnFocus}
-                  onBlur={(event) => {
-                    const value = event.currentTarget.textContent || "";
-                    setSkills((currentSkills) =>
-                      currentSkills.map((item, idx) =>
-                        idx === skillIndex ? value : item
->>>>>>> Stashed changes
                       )
                     );
                   }}
@@ -1157,7 +831,6 @@ function PortfolioCanvas({
                 {!previewMode && (
                   <button
                     className="delete-item-button"
-<<<<<<< Updated upstream
                     onMouseDown={(event) =>
                       event.stopPropagation()
                     }
@@ -1171,19 +844,9 @@ function PortfolioCanvas({
                         )
                       );
                       onDirty?.();
-=======
-                    onMouseDown={(event) => {
-                      event.stopPropagation();
-                    }}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setSkills((currentSkills) =>
-                        currentSkills.filter((_, idx) => idx !== skillIndex)
-                      );
->>>>>>> Stashed changes
                     }}
                   >
-                    ×
+                    <X size={12} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -1209,15 +872,10 @@ function PortfolioCanvas({
     if (block.type === "Projects") {
       return (
         <section
-<<<<<<< Updated upstream
           className={`portfolio-section section-projects ${
             selectedBlockId === block.id
               ? "selected-block"
               : ""
-=======
-          className={`portfolio-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
->>>>>>> Stashed changes
           }`}
           key={block.id}
           draggable={!previewMode}
@@ -1227,13 +885,9 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
@@ -1242,7 +896,6 @@ function PortfolioCanvas({
 
           <div className="projects">
             {projects.map((project) => (
-<<<<<<< Updated upstream
               <div
                 className="project-card"
                 key={project.id}
@@ -1266,7 +919,7 @@ function PortfolioCanvas({
                       onDirty?.();
                     }}
                   >
-                    🗑️
+                    <Trash2 size={14} aria-hidden="true" />
                   </button>
                 )}
 
@@ -1289,36 +942,6 @@ function PortfolioCanvas({
                               }
                             : item
                         )
-=======
-              <div className="project-card" key={project.id}>
-                {!previewMode && (
-                  <button
-                    className="delete-item-button project-delete"
-                    onMouseDown={(event) => {
-                      event.stopPropagation();
-                    }}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setProjects((currentProjects) =>
-                        currentProjects.filter((item) => item.id !== project.id)
-                      );
-                    }}
-                  >
-                    🗑️
-                  </button>
-                )}
-
-                <h3
-                  contentEditable={!previewMode}
-                  suppressContentEditableWarning={true}
-                  onFocus={selectTextOnFocus}
-                  onBlur={(event) => {
-                    const value = event.currentTarget.textContent || "";
-                    setProjects((currentProjects) =>
-                      currentProjects.map((item) =>
-                        item.id === project.id ? { ...item, title: value } : item
-                      )
->>>>>>> Stashed changes
                     );
                   }}
                 >
@@ -1327,7 +950,6 @@ function PortfolioCanvas({
 
                 <p
                   contentEditable={!previewMode}
-<<<<<<< Updated upstream
                   suppressContentEditableWarning
                   onFocus={selectTextOnFocus}
                   onBlur={(event) => {
@@ -1345,18 +967,6 @@ function PortfolioCanvas({
                               }
                             : item
                         )
-=======
-                  suppressContentEditableWarning={true}
-                  onFocus={selectTextOnFocus}
-                  onBlur={(event) => {
-                    const value = event.currentTarget.textContent || "";
-                    setProjects((currentProjects) =>
-                      currentProjects.map((item) =>
-                        item.id === project.id
-                          ? { ...item, description: value }
-                          : item
-                      )
->>>>>>> Stashed changes
                     );
                   }}
                 >
@@ -1412,7 +1022,7 @@ function PortfolioCanvas({
                               onDirty?.();
                             }}
                           >
-                            ×
+                            <X size={12} aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -1453,7 +1063,7 @@ function PortfolioCanvas({
                       rel="noopener noreferrer"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      View Project ↗
+                      View Project <ArrowUpRight size={14} style={{ marginLeft: "4px", verticalAlign: "middle" }} aria-hidden="true" />
                     </a>
                   )
                 ) : (
@@ -1461,7 +1071,7 @@ function PortfolioCanvas({
                     className="project-link-editor"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    <span>🔗</span>
+                    <span><Link2 size={14} aria-hidden="true" /></span>
                     <input
                       type="url"
                       placeholder="https://github.com/project-link"
@@ -1503,15 +1113,10 @@ function PortfolioCanvas({
     if (block.type === "Experience") {
       return (
         <section
-<<<<<<< Updated upstream
           className={`portfolio-section section-experience ${
             selectedBlockId === block.id
               ? "selected-block"
               : ""
-=======
-          className={`portfolio-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
->>>>>>> Stashed changes
           }`}
           key={block.id}
           draggable={!previewMode}
@@ -1521,13 +1126,9 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
@@ -1535,7 +1136,6 @@ function PortfolioCanvas({
           <h2>Experience</h2>
 
           {experiences.map((experience) => (
-<<<<<<< Updated upstream
             <div
               className="experience-item"
               key={experience.id}
@@ -1559,7 +1159,7 @@ function PortfolioCanvas({
       onDirty?.();
     }}
   >
-    🗑️
+    <Trash2 size={14} aria-hidden="true" />
   </button>
 )}
               
@@ -1583,40 +1183,6 @@ function PortfolioCanvas({
                             }
                           : item
                       )
-=======
-            <div className="experience-item" key={experience.id}>
-              {!previewMode && (
-                <button
-                  className="delete-item-button experience-delete"
-                  onMouseDown={(event) => {
-                    event.stopPropagation();
-                  }}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setExperiences((currentExperiences) =>
-                      currentExperiences.filter(
-                        (item) => item.id !== experience.id
-                      )
-                    );
-                  }}
-                >
-                  🗑️
-                </button>
-              )}
-
-              <h3
-                contentEditable={!previewMode}
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  const value = event.currentTarget.textContent || "";
-                  setExperiences((currentExperiences) =>
-                    currentExperiences.map((item) =>
-                      item.id === experience.id
-                        ? { ...item, title: value }
-                        : item
-                    )
->>>>>>> Stashed changes
                   );
                 }}
               >
@@ -1625,7 +1191,6 @@ function PortfolioCanvas({
 
               <p
                 contentEditable={!previewMode}
-<<<<<<< Updated upstream
                 suppressContentEditableWarning
                 onFocus={selectTextOnFocus}
                 onBlur={(event) => {
@@ -1643,18 +1208,6 @@ function PortfolioCanvas({
                             }
                           : item
                       )
-=======
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  const value = event.currentTarget.textContent || "";
-                  setExperiences((currentExperiences) =>
-                    currentExperiences.map((item) =>
-                      item.id === experience.id
-                        ? { ...item, details: value }
-                        : item
-                    )
->>>>>>> Stashed changes
                   );
                 }}
               >
@@ -1706,15 +1259,10 @@ function PortfolioCanvas({
     if (block.type === "Education") {
       return (
         <section
-<<<<<<< Updated upstream
           className={`portfolio-section section-education ${
             selectedBlockId === block.id
               ? "selected-block"
               : ""
-=======
-          className={`portfolio-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
->>>>>>> Stashed changes
           }`}
           key={block.id}
           draggable={!previewMode}
@@ -1724,13 +1272,9 @@ function PortfolioCanvas({
           }
           onDrop={handleDrop}
           onClick={() => {
-<<<<<<< Updated upstream
             if (!previewMode) {
               setSelectedBlockId(block.id);
             }
-=======
-            if (!previewMode) setSelectedBlockId(block.id);
->>>>>>> Stashed changes
           }}
         >
           {deleteButton}
@@ -1738,7 +1282,6 @@ function PortfolioCanvas({
           <h2>Education</h2>
 
           {education.map((item) => (
-<<<<<<< Updated upstream
             <div
               className="experience-item"
               key={item.id}
@@ -1763,7 +1306,7 @@ function PortfolioCanvas({
                     onDirty?.();
                   }}
                 >
-                  🗑️
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               )}
 
@@ -1787,40 +1330,6 @@ function PortfolioCanvas({
                               }
                             : educationItem
                       )
-=======
-            <div className="experience-item" key={item.id}>
-              {!previewMode && (
-                <button
-                  className="delete-item-button experience-delete"
-                  onMouseDown={(event) => {
-                    event.stopPropagation();
-                  }}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setEducation((currentEducation) =>
-                      currentEducation.filter(
-                        (educationItem) => educationItem.id !== item.id
-                      )
-                    );
-                  }}
-                >
-                  🗑️
-                </button>
-              )}
-
-              <h3
-                contentEditable={!previewMode}
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  const value = event.currentTarget.textContent || "";
-                  setEducation((currentEducation) =>
-                    currentEducation.map((educationItem) =>
-                      educationItem.id === item.id
-                        ? { ...educationItem, degree: value }
-                        : educationItem
-                    )
->>>>>>> Stashed changes
                   );
                 }}
               >
@@ -1829,7 +1338,6 @@ function PortfolioCanvas({
 
               <p
                 contentEditable={!previewMode}
-<<<<<<< Updated upstream
                 suppressContentEditableWarning
                 onFocus={selectTextOnFocus}
                 onBlur={(event) => {
@@ -1848,18 +1356,6 @@ function PortfolioCanvas({
                               }
                             : educationItem
                       )
-=======
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  const value = event.currentTarget.textContent || "";
-                  setEducation((currentEducation) =>
-                    currentEducation.map((educationItem) =>
-                      educationItem.id === item.id
-                        ? { ...educationItem, details: value }
-                        : educationItem
-                    )
->>>>>>> Stashed changes
                   );
                 }}
               >
@@ -1906,7 +1402,6 @@ function PortfolioCanvas({
       );
     }
 
-<<<<<<< Updated upstream
     // =========================
     // CONTACT
     // =========================
@@ -1940,7 +1435,7 @@ function PortfolioCanvas({
 
             <div className="contact-item">
               <div className="contact-icon">
-                ✉
+                <Mail size={16} aria-hidden="true" />
               </div>
 
               <p
@@ -1960,7 +1455,7 @@ function PortfolioCanvas({
 
             <div className="contact-item">
               <div className="contact-icon">
-                ☎
+                <Phone size={16} aria-hidden="true" />
               </div>
 
               <p
@@ -1972,57 +1467,11 @@ function PortfolioCanvas({
                     event.currentTarget.textContent ||
                       ""
                   );
-=======
-    // CONTACT
-    if (block.type === "Contact") {
-      return (
-        <section
-          className={`portfolio-section contact-section ${
-            !previewMode && selectedBlockId === block.id ? "selected-block" : ""
-          }`}
-          key={block.id}
-          draggable={!previewMode}
-          onDragStart={handleDragStart}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={handleDrop}
-          onClick={() => {
-            if (!previewMode) setSelectedBlockId(block.id);
-          }}
-        >
-          {deleteButton}
-
-          <h2>Contact</h2>
-
-          <div className="contact-items">
-            <div className="contact-item">
-              <div className="contact-icon">✉</div>
-              <p
-                contentEditable={!previewMode}
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  setContactEmail(event.currentTarget.textContent || "");
-                }}
-              >
-                {contactEmail}
-              </p>
-            </div>
-
-            <div className="contact-item">
-              <div className="contact-icon">☎</div>
-              <p
-                contentEditable={!previewMode}
-                suppressContentEditableWarning={true}
-                onFocus={selectTextOnFocus}
-                onBlur={(event) => {
-                  setContactPhone(event.currentTarget.textContent || "");
->>>>>>> Stashed changes
                 }}
               >
                 {contactPhone}
               </p>
             </div>
-<<<<<<< Updated upstream
 
             <div className="contact-item">
               <div className="contact-icon">
@@ -2093,8 +1542,6 @@ function PortfolioCanvas({
               )}
             </div>
 
-=======
->>>>>>> Stashed changes
           </div>
         </section>
       );
@@ -2109,7 +1556,6 @@ function PortfolioCanvas({
 
   const handleCanvasDrop = (event) => {
     event.preventDefault();
-<<<<<<< Updated upstream
 
     const canvasIndex =
       event.dataTransfer.getData("canvasIndex");
@@ -2119,12 +1565,6 @@ function PortfolioCanvas({
 
     if (canvasIndex !== "") return;
 
-=======
-    if (previewMode) return;
-    const canvasIndex = event.dataTransfer.getData("canvasIndex");
-    const blockType = event.dataTransfer.getData("blockType");
-    if (canvasIndex !== "") return;
->>>>>>> Stashed changes
     if (blockType) {
       addBlock(blockType);
     }
@@ -2139,27 +1579,18 @@ function PortfolioCanvas({
       onDrop={handleCanvasDrop}
     >
       {!previewMode && (
-<<<<<<< Updated upstream
         <div className="canvas-instruction">
-          ⠿ Click a block to edit · Use arrows to reorder
-=======
-        <div className="editor-hint">
-          ⠿ &nbsp; Click a block to edit · Drag to reorder
->>>>>>> Stashed changes
+          <GripVertical size={14} style={{ marginRight: "4px", verticalAlign: "middle" }} aria-hidden="true" /> Click a block to edit · Use arrows to reorder
         </div>
       )}
 
       <div
         className={`portfolio-page theme-${theme} font-${font} layout-${layout} spacing-${spacing} ${
-<<<<<<< Updated upstream
           isDarkSurface(background) ? "dark-surface" : ""
         } ${
           blocks.length === 0
             ? "empty-page"
             : ""
-=======
-          blocks.length === 0 ? "empty-page" : ""
->>>>>>> Stashed changes
         }`}
         style={{
           "--accent-color": accentColor,
@@ -2181,9 +1612,8 @@ function PortfolioCanvas({
       >
         {blocks.length === 0 ? (
           <div className="empty-canvas">
-<<<<<<< Updated upstream
             <div className="empty-canvas-icon">
-              ✦
+              <Sparkles size={24} aria-hidden="true" />
             </div>
 
             <h2>
@@ -2200,12 +1630,12 @@ function PortfolioCanvas({
                 className="starter-template-button"
                 onClick={onLoadStarter}
               >
-                ✦ Load Starter Portfolio
+                <Sparkles size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Load Starter Portfolio
               </button>
             )}
 
             <div className="empty-canvas-hint">
-              <span>＋</span>
+              <span><Plus size={14} aria-hidden="true" /></span>
               Or add sections one by one
             </div>
           </div>
@@ -2243,16 +1673,6 @@ function PortfolioCanvas({
               renderBlock(block, index)
             );
           })()
-=======
-            <div className="empty-canvas-icon">✦</div>
-            <h2>Start building your portfolio</h2>
-            <p>Choose a block from the library to get started.</p>
-            <div className="empty-canvas-hint">
-              <span>＋</span>
-              Add your first section
-            </div>
-          </div>
->>>>>>> Stashed changes
         ) : (
           blocks.map((block, index) => renderBlock(block, index))
         )}
@@ -2261,8 +1681,4 @@ function PortfolioCanvas({
   );
 }
 
-<<<<<<< Updated upstream
 export default PortfolioCanvas;
-=======
-export default PortfolioCanvas;
->>>>>>> Stashed changes

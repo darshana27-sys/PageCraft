@@ -1,4 +1,46 @@
-/* SIDEBAR */
+.sidebar-account {
+  position: relative;
+}
+
+.sidebar-user {
+  cursor: pointer;
+}
+
+.sidebar-user-more {
+  margin-left: auto;
+  color: #858b9b;
+  font-size: 18px;
+}
+
+.sidebar-account-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: white;
+  border: 1px solid #e7e8ef;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(30, 35, 60, 0.12);
+  z-index: 200;
+}
+
+.sidebar-account-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 13px;
+  color: #40465a;
+  cursor: pointer;
+}
+
+.sidebar-account-menu button:hover {
+  background: #f3f4ff;
+  color: #5968f5;
+}/* SIDEBAR */
 
 .dashboard-sidebar {
   position: fixed;

@@ -1,11 +1,20 @@
-import React from "react";
-import { getSettings } from "../../utils/portfolioStore";
+import React, { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import "../../styles/dashboard/Sidebar.css";
 
 function Sidebar({ setPage, currentPage = "dashboard" }) {
-  const settings = getSettings();
-  const displayName = settings.name?.trim() || "User";
-  const initial = displayName[0].toUpperCase();
+
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+const displayName =
+  user.name ||
+  user.firstName ||
+  user.username ||
+  user.email?.split("@")[0] ||
+  "User";
+
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <aside className="dashboard-sidebar">
@@ -64,27 +73,11 @@ function Sidebar({ setPage, currentPage = "dashboard" }) {
       </nav>
 
       <div className="sidebar-bottom">
-        <button
-          className={`sidebar-item ${
-            currentPage === "settings" ? "active" : ""
-          }`}
-          onClick={() => setPage("settings")}
-        >
-          <span className="sidebar-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
-          </span>
-          <span>Settings</span>
-        </button>
-
+        <div className="sidebar-account">
         <button
           type="button"
-          className={`sidebar-user ${
-            currentPage === "settings" ? "active-user" : ""
-          }`}
-          onClick={() => setPage("settings")}
+          className="sidebar-user"
+          onClick={() => setShowAccountMenu(!showAccountMenu)}
           title="Open profile & workspace settings"
         >
           <div className="sidebar-user-avatar">{initial}</div>
@@ -92,7 +85,33 @@ function Sidebar({ setPage, currentPage = "dashboard" }) {
             <strong>{displayName}</strong>
             <span>Workspace · Settings</span>
           </div>
+          <span className="sidebar-user-more">
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
         </button>
+        {showAccountMenu && (
+  <div className="sidebar-account-menu">
+    <button
+      onClick={() => {
+        setShowAccountMenu(false);
+        setPage("settings");
+      }}
+    >
+      Profile & Settings
+    </button>
+
+    <button
+      onClick={() => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        window.location.href = "/login";
+      }}
+    >
+      Logout
+    </button>
+  </div>
+)}
+</div>
       </div>
     </aside>
   );
