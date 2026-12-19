@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import "../../styles/dashboard/Sidebar.css";
+import BrandLogo from "../BrandLogo";
+import { ChevronDown } from "lucide-react";
 
 function Sidebar({ setPage, currentPage = "dashboard" }) {
 

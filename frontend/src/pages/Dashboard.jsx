@@ -4,13 +4,17 @@ import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import {
   deletePortfolio,
-  duplicatePortfolio,
   formatRelativeTime,
   getDashboardAnalytics,
   getThemePreviewClass,
-  togglePortfolioStatus,
 } from "../utils/portfolioStore";
 import "../styles/dashboard/Dashboard.css";
+import {
+  createPortfolio,
+  publishPortfolioApi,
+  fetchPortfolios,
+  updatePortfolio,
+} from "../services/portfolioApi";
 
 function Dashboard({
   setPage,
@@ -60,27 +64,82 @@ function Dashboard({
     0
   );
 
-  const handleToggleStatus = (id) => {
-    const updated = togglePortfolioStatus(id);
+const handleToggleStatus = async (id) => {
+  try {
+    const target = portfolios.find((p) => p.id === id);
+
+    if (!target) return;
+
+    if (target.status === "Published") {
+      // Move existing published portfolio to Draft
+      await updatePortfolio(id, { published: false });
+    } else {
+      // Publish the selected portfolio in MongoDB
+      await publishPortfolioApi(id);
+    }
+
+    // Refresh portfolio list from MongoDB
+    const updated = await fetchPortfolios();
+
     onPortfoliosChange(updated);
     setOpenMenuId(null);
-    const target = updated.find((p) => p.id === id);
-    if (target?.status === "Published") {
-      onNotify?.(`Published "${target.title}".`, {
+
+    const updatedTarget = updated.find((p) => p.id === id);
+
+    if (updatedTarget?.status === "Published") {
+      onNotify?.(`Published "${updatedTarget.title}".`, {
         label: "Copy Link",
-        onClick: () => onCopyShareUrl?.(target.id),
+        onClick: () => onCopyShareUrl?.(updatedTarget.id),
       });
-    } else if (target) {
+    } else {
       onNotify?.(`Moved "${target.title}" to Drafts.`);
     }
-  };
+  } catch (error) {
+    console.error("Failed to update portfolio status:", error);
+    onNotify?.("Failed to update portfolio. Please try again.");
+  }
+};
 
-  const handleDuplicate = (id) => {
-    const updated = duplicatePortfolio(id);
+  const handleDuplicate = async (id) => {
+  try {
+    const source = portfolios.find((p) => p.id === id);
+
+    if (!source) return;
+
+    const {
+      _id,
+      id: originalId,
+      slug,
+      published,
+      visitCount,
+      views,
+      publishedAt,
+      ...portfolioData
+    } = source;
+
+    const duplicateData = {
+      ...portfolioData,
+      title: `${source.title || "Untitled Portfolio"} (Copy)`,
+      name: `${source.title || "Untitled Portfolio"} (Copy)`,
+      published: false,
+      slug: null,
+      visitCount: 0,
+      viewHistory: [],
+    };
+
+    await createPortfolio(duplicateData);
+
+    const updated = await fetchPortfolios();
+
     onPortfoliosChange(updated);
     setOpenMenuId(null);
-    onNotify?.("Portfolio duplicated.");
-  };
+
+    onNotify?.("Portfolio duplicated successfully as a Draft.");
+  } catch (error) {
+    console.error("Failed to duplicate portfolio:", error);
+    onNotify?.("Failed to duplicate portfolio. Please try again.");
+  }
+};
 
   const handleDelete = (id, title) => {
     if (!window.confirm(`Delete "${title}"?`)) return;
@@ -490,7 +549,7 @@ function Dashboard({
                             {portfolio.status === "Published" && (
                               <button
                                 onClick={() => {
-                                  onCopyShareUrl?.(portfolio.id);
+                                  onCopyShareUrl?.(portfolio);
                                   setOpenMenuId(null);
                                 }}
                               >

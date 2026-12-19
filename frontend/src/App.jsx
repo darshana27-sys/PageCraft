@@ -770,6 +770,43 @@ setPortfolios(mergeViewStats(updatedPortfolios));
     }
   };
 
+  const saveDraft = async () => {
+  try {
+    setSaveStatus("Saving...");
+
+    const portfolioData = getPortfolioData();
+
+    const profileName = localStorage.getItem("profileName") || "";
+    const displayName =
+      portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
+
+    const editId = new URLSearchParams(window.location.search).get("portfolioId");
+
+    const portfolioPayload = {
+      ...portfolioData,
+      title: displayName,
+      name: displayName,
+      published: false,
+    };
+
+    if (editId) {
+      await updatePortfolio(editId, portfolioPayload);
+    } else {
+      await createPortfolio(portfolioPayload);
+    }
+
+    const updatedPortfolios = await fetchPortfolios();
+    setPortfolios(mergeViewStats(updatedPortfolios));
+
+    setSaveStatus("Draft Saved");
+    alert("Portfolio saved as draft successfully!");
+  } catch (error) {
+    console.error("Failed to save draft:", error);
+    setSaveStatus("Save Failed");
+    alert("Failed to save draft. Please try again.");
+  }
+};
+
   // --------------------------------
   // EXPORT PDF
   // --------------------------------
@@ -1148,6 +1185,12 @@ onNotify={(message) => {
             Preview
           </button>
 
+            <button
+  className="save-draft-button"
+  onClick={saveDraft}
+>
+  Save as Draft
+</button>
           <button
             className="publish-button"
             onClick={publishPortfolio}

@@ -97,14 +97,28 @@ export async function fetchPortfolioById(id) {
   return await response.json();
 }
 
-export async function fetchPublicPortfolio(slug) {
-  const response = await fetch(
-    `http://localhost:5000/api/public/portfolios/${encodeURIComponent(slug)}`
-  );
+const publicPortfolioRequests = new Map();
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch public portfolio");
+export function fetchPublicPortfolio(slug) {
+  if (publicPortfolioRequests.has(slug)) {
+    return publicPortfolioRequests.get(slug);
   }
 
-  return await response.json();
+  const request = fetch(
+    `http://localhost:5000/api/public/portfolios/${encodeURIComponent(slug)}`
+  )
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to fetch public portfolio");
+      }
+
+      return response.json();
+    })
+    .finally(() => {
+      publicPortfolioRequests.delete(slug);
+    });
+
+  publicPortfolioRequests.set(slug, request);
+
+  return request;
 }

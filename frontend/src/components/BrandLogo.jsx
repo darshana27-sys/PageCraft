@@ -52,8 +52,9 @@ function BrandLogo({ size = "md", className = "" }) {
         </svg>
       </span>
       <span>
-        Page<span style={{ color: "#6849db" }}>craft</span>
-      </span>
+  <span style={{ color: "#000000" }}>Page</span>
+  <span style={{ color: "#6849db" }}>craft</span>
+</span>
     </span>
   );
 }
