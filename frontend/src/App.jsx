@@ -473,7 +473,7 @@ setHistoryIndex(0);
     markUnsaved();
 
     // Return to editor
-    window.history.pushState({}, "", "/");
+    window.history.pushState({}, "", "/editor");
   };
 
  

@@ -43,7 +43,7 @@ function PublishedPortfolios() {
     if (portfolio.preview) {
       localStorage.setItem("portfolioPreview", portfolio.preview);
     }
-    window.location.href = `/?edit=true&portfolioId=${encodeURIComponent(
+    window.location.href = `/editor?edit=true&portfolioId=${encodeURIComponent(
       portfolio.id
     )}`;
   };
@@ -57,7 +57,7 @@ function PublishedPortfolios() {
           <button
             className="pub-back-button"
             style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
-            onClick={() => (window.location.href = "/")}
+            onClick={() => (window.location.href = "/editor")}
           >
             <ArrowLeft size={15} aria-hidden="true" /> Back to Editor
           </button>
@@ -90,7 +90,7 @@ function PublishedPortfolios() {
 
           <button
             className="pub-create-button"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => (window.location.href = "/editor")}
           >
             + Create New
           </button>
@@ -108,7 +108,7 @@ function PublishedPortfolios() {
             </p>
             <button
               className="pub-create-button"
-              onClick={() => (window.location.href = "/")}
+              onClick={() => (window.location.href = "/editor")}
             >
               Go to Editor
             </button>
