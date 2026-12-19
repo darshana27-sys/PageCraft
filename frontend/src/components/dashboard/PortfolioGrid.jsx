@@ -1,4 +1,5 @@
 import React from "react";
+import { ArrowRight, ChevronDown, LayoutGrid, List } from "lucide-react";
 import PortfolioCard from "./PortfolioCard";
 
 function PortfolioGrid({ portfolios = [] }) {
@@ -13,15 +14,17 @@ function PortfolioGrid({ portfolios = [] }) {
 
           <span>
             Sort by:
-            <strong> Updated⌄</strong>
+            <strong style={{ display: "inline-flex", alignItems: "center", gap: "4px", marginLeft: "4px" }}>
+              Updated <ChevronDown size={14} aria-hidden="true" />
+            </strong>
           </span>
 
-          <button className="view-button active">
-            ▦
+          <button className="view-button active" aria-label="Grid view">
+            <LayoutGrid size={16} aria-hidden="true" />
           </button>
 
-          <button className="view-button">
-            ☷
+          <button className="view-button" aria-label="List view">
+            <List size={16} aria-hidden="true" />
           </button>
 
         </div>
@@ -39,8 +42,8 @@ function PortfolioGrid({ portfolios = [] }) {
 
       </div>
 
-      <button className="view-all-button">
-        View all portfolios →
+      <button className="view-all-button" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        View all portfolios <ArrowRight size={15} aria-hidden="true" />
       </button>
 
     </section>

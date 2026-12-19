@@ -21,6 +21,8 @@ button {
 
 .app {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: #f5f6fa;
 }
 
@@ -29,15 +31,17 @@ button {
 ========================= */
 
 .topbar {
-  height: 64px;
+  min-height: 64px;
   background: white;
   border-bottom: 1px solid #e4e5eb;
 
   display: flex;
   align-items: center;
 
-  padding: 0 18px;
-  gap: 20px;
+  padding: 8px 18px;
+  gap: 12px;
+  position: relative;
+  z-index: 20;
 }
 
 .brand {
@@ -45,10 +49,17 @@ button {
   align-items: center;
   gap: 8px;
 
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 700;
+  flex-shrink: 0;
+}
 
-  min-width: 180px;
+.brand h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #15161c;
 }
 
 .brand-icon {
@@ -77,19 +88,23 @@ button {
 
   border-left: 1px solid #e5e5e5;
 
-  padding-left: 18px;
+  padding-left: 12px;
+  min-width: 0;
+  flex: 0 1 220px;
 }
 
 .portfolio-name-input {
   border: 1px solid transparent;
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #15161c;
-  padding: 5px 9px;
-  border-radius: 7px;
-  width: 210px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  width: 100%;
+  min-width: 120px;
+  max-width: 220px;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -113,29 +128,72 @@ button {
 
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .topbar-actions button {
   border: none;
   background: transparent;
 
-  padding: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
 
-  font-size: 17px;
-  color: #777b87;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.topbar-actions .undo-button,
+.topbar-actions .redo-button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #e4e5eb;
+  background: white;
+  color: #475569;
+}
+
+.topbar-actions .undo-button:hover:not(:disabled),
+.topbar-actions .redo-button:hover:not(:disabled) {
+  background: #f5f6fa;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+.topbar-actions .logout-button {
+  border: 1px solid #e4e5eb;
+  background: white;
+  color: #475569;
+}
+
+.topbar-actions .logout-button:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #1e293b;
 }
 
 .save-status {
   color: #f08a18;
   background: #fff4df;
 
-  padding: 6px 10px;
+  height: 30px;
+  padding: 0 10px;
 
-  border-radius: 6px;
+  border-radius: 7px;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .save-status.is-saved {
@@ -146,7 +204,9 @@ button {
 .preview-button,
 .publish-button {
   border-radius: 9px !important;
-  padding: 10px 18px !important;
+  padding: 0 16px !important;
+  height: 36px !important;
+  font-size: 13px !important;
 }
 
 .preview-button {
@@ -156,11 +216,20 @@ button {
   color: #222 !important;
 }
 
+.preview-button:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
 .publish-button {
   background: #5968f5 !important;
   color: white !important;
 
-  padding: 10px 20px !important;
+  padding: 0 18px !important;
+}
+
+.publish-button:hover {
+  background: #4756e8 !important;
 }
 
 /* =========================
@@ -170,9 +239,12 @@ button {
 .editor-layout {
   display: grid;
 
-  grid-template-columns: 240px minmax(500px, 1fr) 268px;
+  grid-template-columns: 248px minmax(0, 1fr) 292px;
+  grid-template-rows: minmax(0, 1fr);
 
   height: calc(100vh - 64px);
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* =========================
@@ -183,7 +255,9 @@ button {
   background: white;
   border-right: 1px solid #e2e3e8;
 
-  padding: 18px 12px;
+  padding: 18px 14px;
+  height: 100%;
+  min-height: 0;
 
   overflow-y: auto;
 }
@@ -291,12 +365,25 @@ button {
    CENTER EDITOR
 ========================= */
 
+.canvas-area {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f1f2f7;
+}
+
 .editor-area {
   position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 
   background: #f1f2f7;
 
-  padding: 50px 40px;
+  padding: 24px 36px 64px;
 
   overflow-y: auto;
 }
@@ -836,6 +923,8 @@ PROFILE PHOTO
 
   border-left: 1px solid #e2e3e8;
 
+  height: 100%;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -843,6 +932,11 @@ PROFILE PHOTO
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-auto-rows: auto;
+  border-bottom: 1px solid #e4e5eb;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 10;
 }
 
 .settings-tabs button {
@@ -850,11 +944,14 @@ PROFILE PHOTO
 
   background: white;
 
-  padding: 13px 4px;
+  padding: 12px 6px;
 
   color: #777b88;
 
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .settings-tabs button.active {
@@ -1120,37 +1217,104 @@ PROFILE PHOTO
    RESPONSIVE
 ========================= */
 
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
+
+  .topbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
 
   .editor-layout {
-    grid-template-columns: 200px minmax(360px, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr) 264px;
+    height: auto;
+    min-height: calc(100vh - 64px);
+    overflow: visible;
+  }
+
+  .left-sidebar,
+  .right-sidebar,
+  .canvas-area {
+    height: auto;
+    overflow: visible;
+  }
+
+  .editor-area {
+    overflow: visible;
+    padding: 20px 24px 48px;
+  }
+
+}
+
+@media (max-width: 960px) {
+
+  .editor-layout {
+    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    overflow: visible;
   }
 
   .right-sidebar {
     grid-column: 1 / -1;
     width: 100%;
+    height: auto;
     border-left: none;
     border-top: 1px solid #e6e7ed;
+    overflow: visible;
+  }
+
+  .theme-grid,
+  .font-grid,
+  .layout-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
 
 }
 
-@media (max-width: 700px) {
+@media (max-width: 720px) {
 
   .editor-layout {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    height: auto;
   }
 
   .left-sidebar {
-    display: none;
+    border-right: none;
+    border-bottom: 1px solid #e2e3e8;
+    padding: 12px;
+  }
+
+  .block-list {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+
+  .block-card {
+    min-width: 165px;
+    flex-shrink: 0;
   }
 
   .topbar {
-    padding: 0 10px;
+    padding: 10px 12px;
   }
 
   .portfolio-name {
-    display: none;
+    border-left: none;
+    padding-left: 0;
+    flex: 1 1 140px;
+  }
+
+  .topbar-actions {
+    gap: 6px;
   }
 
   .topbar-actions .save-status {
@@ -1158,7 +1322,7 @@ PROFILE PHOTO
   }
 
   .editor-area {
-    padding: 45px 10px;
+    padding: 16px 12px 36px;
   }
 
   .projects {
@@ -2900,10 +3064,10 @@ SPACIOUS SPACING
 ========================================= */
 
 .social-links-settings {
-  margin-top: 28px;
-  padding: 20px;
+  margin-top: 24px;
+  padding: 16px;
   border: 1px solid #e8e9f0;
-  border-radius: 18px;
+  border-radius: 16px;
   background: #ffffff;
   box-shadow: 0 4px 14px rgba(40, 45, 80, 0.05);
 }
@@ -3065,13 +3229,13 @@ SPACIOUS SPACING
 }
 
 .empty-canvas {
-  width: min(620px, 85%);
-  margin: 90px auto 0;
-  padding: 42px 35px;
+  width: min(560px, 100%);
+  margin: 28px auto 0;
+  padding: 44px 36px;
 
   text-align: center;
 
-  background: transparent;
+  background: #ffffff;
   border: 1px solid #e7e9f2;
   border-radius: 20px;
 
@@ -3138,9 +3302,9 @@ SPACIOUS SPACING
 
 /* Remove the outer portfolio box when canvas is empty */
 .portfolio-page.empty-page {
-  background: var(--portfolio-bg, #ffffff);
-  border: none;
-  box-shadow: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* =========================
@@ -3216,24 +3380,27 @@ SPACIOUS SPACING
 
 /* Don't show editor hints */
 
-.preview-mode .editor-area > :first-child {
-  display: none;
+.preview-mode .editor-hint {
+  display: none !important;
 }
 
 .canvas-instruction {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   width: fit-content;
   max-width: 100%;
-  margin: 16px auto;
-  padding: 9px 18px;
+  margin: 0 auto 18px;
+  padding: 8px 16px;
   background: #ffffff;
   border: 1px solid #e5e7f5;
   border-radius: 999px;
-  color: #7b82a8;
-  font-size: 13px;
+  color: #64748b;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.4;
-  white-space: nowrap;
+  text-align: center;
   box-shadow: 0 4px 14px rgba(80, 90, 160, 0.08);
 }
 
@@ -3602,21 +3769,21 @@ SPACIOUS SPACING
   margin-bottom: 30px;
 }
 
-.portfolio-grid {
+.my-portfolios-page .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 25px;
 }
 
-.portfolio-card,
-.create-portfolio-card {
+.my-portfolios-page .portfolio-card,
+.my-portfolios-page .create-portfolio-card {
   background: white;
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
-.portfolio-preview {
+.my-portfolios-page .portfolio-preview {
   height: 180px;
   border-radius: 12px;
   background: #eef0ff;
@@ -3628,24 +3795,24 @@ SPACIOUS SPACING
   margin-bottom: 18px;
 }
 
-.portfolio-card h3,
-.create-portfolio-card h3 {
+.my-portfolios-page .portfolio-card h3,
+.my-portfolios-page .create-portfolio-card h3 {
   margin: 8px 0;
 }
 
-.portfolio-card p,
-.create-portfolio-card p {
+.my-portfolios-page .portfolio-card p,
+.my-portfolios-page .create-portfolio-card p {
   color: #777;
   font-size: 14px;
 }
 
-.portfolio-card-actions {
+.my-portfolios-page .portfolio-card-actions {
   display: flex;
   gap: 10px;
   margin-top: 20px;
 }
 
-.portfolio-card-actions button {
+.my-portfolios-page .portfolio-card-actions button {
   flex: 1;
   padding: 10px;
   border: none;
@@ -3773,15 +3940,22 @@ SPACIOUS SPACING
 .back-dashboard-button {
   border: none;
   background: transparent;
-  color: #555;
-  font-size: 14px;
-  font-weight: 500;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 8px 12px;
-  margin-right: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .back-dashboard-button:hover {
+  background: #f5f6fa;
   color: #5968f5;
 }
 
@@ -3829,20 +4003,29 @@ SPACIOUS SPACING
    TOPBAR BUTTON EXTRAS
    ========================= */
 
-.my-portfolios-button {
+.my-portfolios-button,
+.templates-nav-button {
   border: 1px solid #dedfe6 !important;
   border-radius: 9px !important;
-  padding: 9px 15px !important;
+  padding: 0 13px !important;
+  height: 36px !important;
   background: white !important;
-  color: #444 !important;
+  color: #334155 !important;
   font-size: 13px !important;
   font-weight: 600 !important;
+}
+
+.my-portfolios-button:hover,
+.templates-nav-button:hover {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
 }
 
 .published-portfolios-button {
   border: 1px solid #c5c9ff !important;
   border-radius: 9px !important;
-  padding: 9px 15px !important;
+  padding: 0 13px !important;
+  height: 36px !important;
   background: #eef0ff !important;
   color: #5968f5 !important;
   font-size: 13px !important;

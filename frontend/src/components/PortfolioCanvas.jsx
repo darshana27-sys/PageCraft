@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useCallback } from "react";
+﻿import { ArrowUp, ArrowDown, Trash2, Camera, Globe, Mail, X, ArrowUpRight, Link2, Phone, GripVertical, Sparkles, Plus } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
 
 function parseHexColor(hex) {
   if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return null;
@@ -488,7 +489,7 @@ function PortfolioCanvas({
               moveBlock(index, index - 1);
             }}
           >
-            â†‘
+            <ArrowUp size={14} aria-hidden="true" />
           </button>
 
           <button
@@ -501,7 +502,7 @@ function PortfolioCanvas({
               moveBlock(index, index + 1);
             }}
           >
-            â†“
+            <ArrowDown size={14} aria-hidden="true" />
           </button>
 
           <button
@@ -513,7 +514,7 @@ function PortfolioCanvas({
               handleDeleteBlock(block.id);
             }}
           >
-            ðŸ—‘ï¸
+            <Trash2 size={14} aria-hidden="true" />
           </button>
         </div>
       ) : null;
@@ -569,7 +570,7 @@ function PortfolioCanvas({
 
               {!previewMode && (
                 <div className="profile-overlay">
-                  ðŸ“·
+                  <Camera size={18} aria-hidden="true" />
                   <span>Change photo</span>
                 </div>
               )}
@@ -696,7 +697,7 @@ function PortfolioCanvas({
                 }}
                 title="Website"
               >
-                ðŸŒ
+                <Globe size={16} aria-hidden="true" />
               </a>
 
               <a
@@ -714,7 +715,7 @@ function PortfolioCanvas({
                 }}
                 title="Email"
               >
-                âœ‰
+                <Mail size={16} aria-hidden="true" />
               </a>
 
             </div>
@@ -845,7 +846,7 @@ function PortfolioCanvas({
                       onDirty?.();
                     }}
                   >
-                    Ã—
+                    <X size={12} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -918,7 +919,7 @@ function PortfolioCanvas({
                       onDirty?.();
                     }}
                   >
-                    ðŸ—‘ï¸
+                    <Trash2 size={14} aria-hidden="true" />
                   </button>
                 )}
 
@@ -1021,7 +1022,7 @@ function PortfolioCanvas({
                               onDirty?.();
                             }}
                           >
-                            Ã—
+                            <X size={12} aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -1062,7 +1063,7 @@ function PortfolioCanvas({
                       rel="noopener noreferrer"
                       onClick={(event) => event.stopPropagation()}
                     >
-                      View Project â†—
+                      View Project <ArrowUpRight size={14} style={{ marginLeft: "4px", verticalAlign: "middle" }} aria-hidden="true" />
                     </a>
                   )
                 ) : (
@@ -1070,7 +1071,7 @@ function PortfolioCanvas({
                     className="project-link-editor"
                     onClick={(event) => event.stopPropagation()}
                   >
-                    <span>ðŸ”—</span>
+                    <span><Link2 size={14} aria-hidden="true" /></span>
                     <input
                       type="url"
                       placeholder="https://github.com/project-link"
@@ -1158,7 +1159,7 @@ function PortfolioCanvas({
       onDirty?.();
     }}
   >
-    ðŸ—‘ï¸
+    <Trash2 size={14} aria-hidden="true" />
   </button>
 )}
               
@@ -1305,7 +1306,7 @@ function PortfolioCanvas({
                     onDirty?.();
                   }}
                 >
-                  ðŸ—‘ï¸
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               )}
 
@@ -1434,7 +1435,7 @@ function PortfolioCanvas({
 
             <div className="contact-item">
               <div className="contact-icon">
-                âœ‰
+                <Mail size={16} aria-hidden="true" />
               </div>
 
               <p
@@ -1454,7 +1455,7 @@ function PortfolioCanvas({
 
             <div className="contact-item">
               <div className="contact-icon">
-                â˜Ž
+                <Phone size={16} aria-hidden="true" />
               </div>
 
               <p
@@ -1579,7 +1580,7 @@ function PortfolioCanvas({
     >
       {!previewMode && (
         <div className="canvas-instruction">
-          â ¿ Click a block to edit Â· Use arrows to reorder
+          <GripVertical size={14} style={{ marginRight: "4px", verticalAlign: "middle" }} aria-hidden="true" /> Click a block to edit · Use arrows to reorder
         </div>
       )}
 
@@ -1612,7 +1613,7 @@ function PortfolioCanvas({
         {blocks.length === 0 ? (
           <div className="empty-canvas">
             <div className="empty-canvas-icon">
-              âœ¦
+              <Sparkles size={24} aria-hidden="true" />
             </div>
 
             <h2>
@@ -1629,12 +1630,12 @@ function PortfolioCanvas({
                 className="starter-template-button"
                 onClick={onLoadStarter}
               >
-                âœ¦ Load Starter Portfolio
+                <Sparkles size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Load Starter Portfolio
               </button>
             )}
 
             <div className="empty-canvas-hint">
-              <span>ï¼‹</span>
+              <span><Plus size={14} aria-hidden="true" /></span>
               Or add sections one by one
             </div>
           </div>

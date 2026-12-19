@@ -44,7 +44,6 @@ export async function createPortfolio(data) {
   return await response.json();
 }
 
-
 export async function updatePortfolio(id, data) {
   const token = localStorage.getItem("token");
 
@@ -63,7 +62,6 @@ export async function updatePortfolio(id, data) {
 
   return await response.json();
 }
-
 
 export async function publishPortfolioApi(id) {
   const token = localStorage.getItem("token");
@@ -94,6 +92,18 @@ export async function fetchPortfolioById(id) {
 
   if (!response.ok) {
     throw new Error("Failed to fetch portfolio");
+  }
+
+  return await response.json();
+}
+
+export async function fetchPublicPortfolio(slug) {
+  const response = await fetch(
+    `http://localhost:5000/api/public/portfolios/${encodeURIComponent(slug)}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch public portfolio");
   }
 
   return await response.json();

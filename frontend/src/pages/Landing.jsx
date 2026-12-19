@@ -1,4 +1,4 @@
-
+import { ArrowRight, Plus } from "lucide-react";
 import "../styles/Landing.css";
 
 function Landing() {
@@ -58,8 +58,8 @@ function Landing() {
         </p>
 
         <div className="hero-buttons">
-          <a href="/register" className="hero-primary-btn">
-            Create My Portfolio →
+          <a href="/register" className="hero-primary-btn" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            Create My Portfolio <ArrowRight size={16} aria-hidden="true" />
           </a>
           <a href="#features" className="hero-secondary-btn">
             View Demo
@@ -78,11 +78,11 @@ function Landing() {
           <div className="preview-content">
             <aside className="preview-sidebar">
               <h4>Sections</h4>
-              <div>＋ Header</div>
-              <div>＋ About</div>
-              <div>＋ Skills</div>
-              <div>＋ Projects</div>
-              <div>＋ Experience</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}><Plus size={13} aria-hidden="true" /> Header</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}><Plus size={13} aria-hidden="true" /> About</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}><Plus size={13} aria-hidden="true" /> Skills</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}><Plus size={13} aria-hidden="true" /> Projects</div>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}><Plus size={13} aria-hidden="true" /> Experience</div>
             </aside>
 
             <div className="preview-canvas">
@@ -153,7 +153,9 @@ function Landing() {
       <section className="landing-cta" id="pricing">
         <h2>Ready to build yours?</h2>
         <p>Your professional portfolio starts here. It's free to get started.</p>
-        <a href="/register">Create My Portfolio — It's Free →</a>
+        <a href="/register" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          Create My Portfolio — It's Free <ArrowRight size={16} aria-hidden="true" />
+        </a>
       </section>
 
       {/* FOOTER */}

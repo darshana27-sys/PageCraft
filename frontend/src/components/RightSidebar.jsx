@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+﻿﻿import { useState } from "react";
+import { Rows3, PanelLeft, LayoutGrid, Columns2, AlignCenter, FileText, Minus, Equal, Plus, Globe, Mail } from "lucide-react";
 
 export const THEME_PRESETS = [
   {
@@ -90,12 +91,12 @@ const ACCENT_COLORS = [
 ];
 
 const LAYOUT_OPTIONS = [
-  { id: "standard", label: "Classic", desc: "Single column", icon: "â–¤" },
-  { id: "sidebar", label: "Split Sidebar", desc: "Sticky profile", icon: "â—«" },
-  { id: "bento", label: "Bento Grid", desc: "Modular cards", icon: "âŠž" },
-  { id: "editorial", label: "Editorial", desc: "Two-col rows", icon: "â–¥" },
-  { id: "centered", label: "Centered", desc: "Hero focus", icon: "â˜·" },
-  { id: "compact", label: "Resume", desc: "Dense CV", icon: "â–¦" },
+  { id: "standard", label: "Classic", desc: "Single column", Icon: Rows3 },
+  { id: "sidebar", label: "Split Sidebar", desc: "Sticky profile", Icon: PanelLeft },
+  { id: "bento", label: "Bento Grid", desc: "Modular cards", Icon: LayoutGrid },
+  { id: "editorial", label: "Editorial", desc: "Two-col rows", Icon: Columns2 },
+  { id: "centered", label: "Centered", desc: "Hero focus", Icon: AlignCenter },
+  { id: "compact", label: "Resume", desc: "Dense CV", Icon: FileText },
 ];
 
 const BACKGROUND_OPTIONS = [
@@ -112,9 +113,9 @@ const BACKGROUND_OPTIONS = [
 ];
 
 const SPACING_OPTIONS = [
-  { id: "compact", label: "Compact", icon: "âˆ’" },
-  { id: "normal", label: "Balanced", icon: "â˜·" },
-  { id: "spacious", label: "Airy", icon: "+" },
+  { id: "compact", label: "Compact", Icon: Minus },
+  { id: "normal", label: "Balanced", Icon: Equal },
+  { id: "spacious", label: "Airy", Icon: Plus },
 ];
 
 function RightSidebar({
@@ -269,7 +270,7 @@ function RightSidebar({
                   }`}
                   onClick={() => setLayout(item.id)}
                 >
-                  <span>{item.icon}</span>
+                  <span><item.Icon size={18} aria-hidden="true" /></span>
                   <strong>{item.label}</strong>
                   <small>{item.desc}</small>
                 </button>
@@ -332,7 +333,7 @@ function RightSidebar({
                   }`}
                   onClick={() => setSpacing(item.id)}
                 >
-                  <span>{item.icon}</span>
+                  <span><item.Icon size={16} aria-hidden="true" /></span>
                   <small>{item.label}</small>
                 </button>
               ))}
@@ -407,7 +408,7 @@ function RightSidebar({
           {/* WEBSITE */}
           <div className="social-link-item">
             <div className="social-link-icon website-icon">
-              <span>âŒ</span>
+              <span><Globe size={16} aria-hidden="true" /></span>
             </div>
 
             <div className="social-link-field">
@@ -430,7 +431,7 @@ function RightSidebar({
           {/* EMAIL */}
           <div className="social-link-item">
             <div className="social-link-icon email-icon">
-              <span>âœ‰</span>
+              <span><Mail size={16} aria-hidden="true" /></span>
             </div>
 
             <div className="social-link-field">

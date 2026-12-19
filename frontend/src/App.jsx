@@ -1,10 +1,12 @@
 ﻿import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, Globe, LayoutTemplate, Redo2, Undo2 } from "lucide-react";
 import { fetchPortfolios, fetchPortfolioById, createPortfolio, updatePortfolio,  publishPortfolioApi } from "./services/portfolioApi";
 import "./App.css";
 
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
 import RightSidebar, {THEME_PRESETS} from "./components/RightSidebar";
+import BrandLogo from "./components/BrandLogo";
 
 import PublishPage from "./pages/PublishPage";
 import PublicPortfolio from "./pages/PublicPortfolio";
@@ -22,6 +24,7 @@ import html2canvas from "html2canvas";
 import {
   getSettings,
   getPortfolios,
+  mergeViewStats,
   saveOrUpdatePortfolio,
 } from "./utils/portfolioStore";
 
@@ -74,13 +77,47 @@ function App() {
 useEffect(() => {
   if (!localStorage.getItem("token")) return;
 
-  fetchPortfolios()
-    .then((data) => {
-      setPortfolios(data);
-    })
-    .catch((error) => {
-      console.error("Failed to load MongoDB portfolios:", error);
-    });
+  const syncPortfolios = () => {
+    fetchPortfolios()
+      .then((data) => {
+        setPortfolios(mergeViewStats(data));
+      })
+      .catch((error) => {
+        console.error("Failed to load MongoDB portfolios:", error);
+        setPortfolios((prev) => mergeViewStats(prev));
+      });
+  };
+
+  syncPortfolios();
+
+  const handleStorage = (event) => {
+    if (event.key === "pagecraft_view_stats" || event.key === "pagecraft_portfolios") {
+      setPortfolios((prev) => mergeViewStats(prev));
+    }
+  };
+
+  const handlePageShow = () => {
+    setPortfolios((prev) => mergeViewStats(prev));
+    syncPortfolios();
+  };
+
+  const handleVisibilityOrFocus = () => {
+    if (document.visibilityState === "hidden") return;
+    setPortfolios((prev) => mergeViewStats(prev));
+    syncPortfolios();
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener("pageshow", handlePageShow);
+  window.addEventListener("focus", handleVisibilityOrFocus);
+  document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("pageshow", handlePageShow);
+    window.removeEventListener("focus", handleVisibilityOrFocus);
+    document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+  };
 }, []);
 
   // Check if user clicked EDIT from My Portfolios
@@ -471,7 +508,7 @@ setHistoryIndex(0);
     markUnsaved();
 
     // Return to editor
-    window.history.pushState({}, "", "/");
+    window.history.pushState({}, "", "/editor");
   };
 
  
@@ -679,7 +716,7 @@ if (!portfolioId) {
 
 await publishPortfolioApi(portfolioId);
 const updatedPortfolios = await fetchPortfolios();
-setPortfolios(updatedPortfolios);
+setPortfolios(mergeViewStats(updatedPortfolios));
       let finalSlug = "";
 
       if (editId) {
@@ -724,7 +761,7 @@ setPortfolios(updatedPortfolios);
       // -------------------------------------------
 
       setPublished(true);
-      setSaveStatus("âœ“ Saved");
+      setSaveStatus("Saved");
     } catch (error) {
       console.error(
         "Failed to publish portfolio:",
@@ -822,7 +859,7 @@ setPortfolios(updatedPortfolios);
         .replace(/[\\/:*?"<>|]+/g, "-") || "Pagecraft-Portfolio";
 
       pdf.save(`${safeFileName}.pdf`);
-      setSaveStatus("âœ“ Saved");
+      setSaveStatus("Saved");
     } catch (error) {
       console.error(
         "Failed to export PDF:",
@@ -899,8 +936,9 @@ if (path === "/dashboard") {
   window.location.href = `/editor?edit=true&portfolioId=${portfolio.id}`;
 }}
       onViewPortfolio={(portfolio) => {
-  window.location.href = `/p/${portfolio.slug}`;
-}}
+        localStorage.setItem("viewPortfolioData", JSON.stringify(portfolio));
+        window.location.href = `/p/${encodeURIComponent(portfolio.slug || portfolio.id)}`;
+      }}
 onCopyShareUrl={(portfolio) => {
   const shareUrl = `${window.location.origin}/p/${portfolio.slug}`;
   navigator.clipboard.writeText(shareUrl);
@@ -916,25 +954,18 @@ onNotify={(message) => {
   }
 
   if (path === "/templates") {
-  return <Templates onUseTemplate={handleUseTemplate}/>;
+    return (
+      <Templates
+        setPage={setPage}
+        onCreateNew={() => setPage("editor")}
+        onUseTemplate={handleUseTemplate}
+      />
+    );
   }
 
   if (path === "/settings") {
-  return (
-    <Settings
-      setPage={(page) => {
-        const routes = {
-          dashboard: "/",
-          portfolios: "/my-portfolios",
-          templates: "/templates",
-          settings: "/settings",
-        };
-
-        window.location.href = routes[page] || "/";
-      }}
-    />
-  );
-}
+    return <Settings setPage={setPage} />;
+  }
 
   if (path === "/published-portfolios") {
     return <PublishedPortfolios />;
@@ -969,7 +1000,7 @@ onNotify={(message) => {
       setPreviewMode(false);
     }}
   >
-    â† Back to Editor
+    <ArrowLeft size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Back to Editor
   </button>
 
   <button
@@ -1017,11 +1048,11 @@ onNotify={(message) => {
             setPage("dashboard");
           }}
         >
-          â† Dashboard
+          <ArrowLeft size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Dashboard
         </button>
 
         <div className="brand">
-          <h2>Pagecraft</h2>
+          <BrandLogo size="sm" />
         </div>
 
         <div className="portfolio-name">
@@ -1050,13 +1081,20 @@ onNotify={(message) => {
           </button>
 
           <button
+            className="templates-nav-button"
+            onClick={() => setPage("templates")}
+          >
+            <LayoutTemplate size={15} aria-hidden="true" /> Templates
+          </button>
+
+          <button
             className="published-portfolios-button"
             onClick={() => {
               window.location.href =
                 "/published-portfolios";
             }}
           >
-            ðŸŒ Published
+            <Globe size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Published
           </button>
 
                       <button
@@ -1074,26 +1112,30 @@ onNotify={(message) => {
           <button
             className="undo-button"
             title="Undo"
+            aria-label="Undo"
             disabled={historyIndex <= 0}
             onClick={handleUndo}
           >
-          ↶
+            <Undo2 size={16} aria-hidden="true" />
           </button>
 
           <button
             className="redo-button"
             title="Redo"
+            aria-label="Redo"
             disabled={historyIndex >= history.length - 1}
             onClick={handleRedo}
           >
-           ↷
+            <Redo2 size={16} aria-hidden="true" />
           </button>
 
           <span
             className={`save-status ${
-              saveStatus === "âœ“ Saved" ? "is-saved" : ""
+              saveStatus === "Saved" ? "is-saved" : ""
             }`}
+            style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
           >
+            {saveStatus === "Saved" && <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
             {saveStatus}
           </span>
 
@@ -1123,7 +1165,7 @@ onNotify={(message) => {
           blocks={blocks}
         />
 
-        <main className="canvas-area">
+        <div className="canvas-area">
 
           <PortfolioCanvas
             key={canvasVersion}
@@ -1147,57 +1189,12 @@ onNotify={(message) => {
             onLoadStarter={loadStarterTemplate}
           />
 
-        </main>
+        </div>
 
         <RightSidebar
           theme={theme}
           setTheme={(val) => {
             setTheme(val);
-            markUnsaved();
-          }}
-          font={font}
-          setFont={(val) => {
-            setFont(val);
-            markUnsaved();
-          }}
-          accentColor={accentColor}
-          setAccentColor={(val) => {
-            setAccentColor(val);
-            markUnsaved();
-          }}
-          layout={layout}
-          setLayout={(val) => {
-            setLayout(val);
-            markUnsaved();
-          }}
-          spacing={spacing}
-          setSpacing={(val) => {
-            setSpacing(val);
-            markUnsaved();
-          }}
-          background={background}
-          setBackground={(val) => {
-            setBackground(val);
-            markUnsaved();
-          }}
-          socialLinks={socialLinks}
-          setSocialLinks={(val) => {
-            setSocialLinks(val);
-            markUnsaved();
-          }}
-        />
-
-        <RightSidebar
-          theme={theme}
-          setTheme={(val) => {
-            setTheme(val);
-            if (val === "midnight") {
-              setBackground("#0f172a");
-            } else if (val === "warm-beige") {
-              setBackground("#faf7f2");
-            } else if (background === "#0f172a" || background === "#faf7f2") {
-              setBackground("#ffffff");
-            }
             markUnsaved();
           }}
           font={font}

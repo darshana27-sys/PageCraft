@@ -18,8 +18,7 @@ const displayName =
   return (
     <aside className="dashboard-sidebar">
       <div className="sidebar-logo">
-        <div className="logo-icon">P</div>
-        <span>Pagecraft</span>
+        <BrandLogo size="md" />
       </div>
 
       <nav className="sidebar-navigation">
@@ -84,7 +83,9 @@ const displayName =
             <strong>{displayName}</strong>
             <span>Workspace · Settings</span>
           </div>
-          <span className="sidebar-user-more">⌄</span>
+          <span className="sidebar-user-more">
+            <ChevronDown size={14} aria-hidden="true" />
+          </span>
         </button>
         {showAccountMenu && (
   <div className="sidebar-account-menu">

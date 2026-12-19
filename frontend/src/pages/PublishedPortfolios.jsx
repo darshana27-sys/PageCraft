@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, Circle, Eye, FileText, Rocket, Trash2 } from "lucide-react";
+import BrandLogo from "../components/BrandLogo";
 
 function PublishedPortfolios() {
   const [portfolios, setPortfolios] = useState([]);
@@ -41,7 +43,7 @@ function PublishedPortfolios() {
     if (portfolio.preview) {
       localStorage.setItem("portfolioPreview", portfolio.preview);
     }
-    window.location.href = `/?edit=true&portfolioId=${encodeURIComponent(
+    window.location.href = `/editor?edit=true&portfolioId=${encodeURIComponent(
       portfolio.id
     )}`;
   };
@@ -54,11 +56,14 @@ function PublishedPortfolios() {
         <div className="pub-header-left">
           <button
             className="pub-back-button"
-            onClick={() => (window.location.href = "/")}
+            style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+            onClick={() => (window.location.href = "/editor")}
           >
-            ← Back to Editor
+            <ArrowLeft size={15} aria-hidden="true" /> Back to Editor
           </button>
-          <div className="pub-brand">Pagecraft</div>
+          <div className="pub-brand">
+            <BrandLogo size="sm" />
+          </div>
         </div>
 
         <div className="pub-header-nav">
@@ -85,7 +90,7 @@ function PublishedPortfolios() {
 
           <button
             className="pub-create-button"
-            onClick={() => (window.location.href = "/")}
+            onClick={() => (window.location.href = "/editor")}
           >
             + Create New
           </button>
@@ -93,7 +98,9 @@ function PublishedPortfolios() {
 
         {portfolios.length === 0 ? (
           <div className="pub-empty">
-            <div className="pub-empty-icon">🚀</div>
+            <div className="pub-empty-icon">
+              <Rocket size={36} aria-hidden="true" />
+            </div>
             <h2>No published portfolios yet</h2>
             <p>
               Hit <strong>Publish</strong> in the editor to send your portfolio
@@ -101,7 +108,7 @@ function PublishedPortfolios() {
             </p>
             <button
               className="pub-create-button"
-              onClick={() => (window.location.href = "/")}
+              onClick={() => (window.location.href = "/editor")}
             >
               Go to Editor
             </button>
@@ -117,7 +124,7 @@ function PublishedPortfolios() {
                     <img src={p.preview} alt={p.name} />
                   ) : (
                     <div className="pub-card-thumb-empty">
-                      <span>📄</span>
+                      <span><FileText size={28} aria-hidden="true" /></span>
                     </div>
                   )}
 
@@ -125,9 +132,10 @@ function PublishedPortfolios() {
                   <div className="pub-card-overlay">
                     <button
                       className="pub-overlay-view"
+                      style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                       onClick={() => handleView(p)}
                     >
-                      👁 View
+                      <Eye size={15} aria-hidden="true" /> View
                     </button>
                   </div>
                 </div>
@@ -147,7 +155,9 @@ function PublishedPortfolios() {
                   </div>
 
                   <div className="pub-card-badges">
-                    <span className="pub-badge pub-badge-live">● Live</span>
+                    <span className="pub-badge pub-badge-live" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                      <Circle size={8} fill="currentColor" aria-hidden="true" /> Live
+                    </span>
                     {p.theme && (
                       <span className="pub-badge pub-badge-theme">
                         {p.theme}
@@ -172,8 +182,9 @@ function PublishedPortfolios() {
                       className="pub-btn pub-btn-delete"
                       onClick={() => handleDelete(p.id)}
                       title="Remove from published"
+                      aria-label="Remove from published"
                     >
-                      🗑
+                      <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
 

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { ArrowRight, LayoutGrid, MoreVertical, Plus, Sparkles } from "lucide-react";
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import {
@@ -371,16 +372,19 @@ function Dashboard({
 
                 <button
                   className="view-all-button"
+                  style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
                   onClick={() => setPage("portfolios")}
                 >
-                  View All →
+                  View All <ArrowRight size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
             {portfolios.length === 0 ? (
               <div className="dashboard-empty-state">
-                <div className="empty-state-icon">✦</div>
+                <div className="empty-state-icon">
+                  <Sparkles size={22} aria-hidden="true" />
+                </div>
                 <h3>No portfolios created yet</h3>
                 <p>
                   Start from scratch or pick a template to see live counts,
@@ -475,7 +479,7 @@ function Dashboard({
                             );
                           }}
                         >
-                          ⋮
+                          <MoreVertical size={16} aria-hidden="true" />
                         </button>
 
                         {openMenuId === portfolio.id && (
@@ -534,36 +538,42 @@ function Dashboard({
 
             <div className="quick-actions-grid">
               <button className="quick-action-card" onClick={onCreateNew}>
-                <div className="quick-action-icon">+</div>
+                <div className="quick-action-icon">
+                  <Plus size={18} aria-hidden="true" />
+                </div>
                 <div>
                   <h3>Create Portfolio</h3>
                   <p>Start a new portfolio from scratch.</p>
                 </div>
-                <span>→</span>
+                <span><ArrowRight size={16} aria-hidden="true" /></span>
               </button>
 
               <button
                 className="quick-action-card"
                 onClick={() => setPage("templates")}
               >
-                <div className="quick-action-icon">✦</div>
+                <div className="quick-action-icon">
+                  <Sparkles size={18} aria-hidden="true" />
+                </div>
                 <div>
                   <h3>Choose Template</h3>
                   <p>Pick a ready-made portfolio layout.</p>
                 </div>
-                <span>→</span>
+                <span><ArrowRight size={16} aria-hidden="true" /></span>
               </button>
 
               <button
                 className="quick-action-card"
                 onClick={() => setPage("portfolios")}
               >
-                <div className="quick-action-icon">▤</div>
+                <div className="quick-action-icon">
+                  <LayoutGrid size={18} aria-hidden="true" />
+                </div>
                 <div>
                   <h3>Manage Portfolios</h3>
                   <p>Filter, duplicate, publish, or delete sites.</p>
                 </div>
-                <span>→</span>
+                <span><ArrowRight size={16} aria-hidden="true" /></span>
               </button>
             </div>
           </section>
