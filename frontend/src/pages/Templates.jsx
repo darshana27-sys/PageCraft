@@ -92,6 +92,7 @@ function Templates({ setPage, onCreateNew, onUseTemplate }) {
           onSearchChange={setSearchQuery}
           searchPlaceholder="Search templates..."
           setPage={setPage}
+          onCreateNew={onCreateNew || (() => setPage("editor"))}
         />
 
         <main className="templates-page">

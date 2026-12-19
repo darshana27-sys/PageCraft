@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Globe, Redo2, Undo2 } from "lucide-react";
+import { ArrowLeft, Check, Globe, LayoutTemplate, Redo2, Undo2 } from "lucide-react";
 import { fetchPortfolios, fetchPortfolioById, createPortfolio, updatePortfolio,  publishPortfolioApi } from "./services/portfolioApi";
 import "./App.css";
 
 import LeftSidebar from "./components/LeftSidebar";
 import PortfolioCanvas from "./components/PortfolioCanvas";
 import RightSidebar, {THEME_PRESETS} from "./components/RightSidebar";
+import BrandLogo from "./components/BrandLogo";
 
 import PublishPage from "./pages/PublishPage";
 import PublicPortfolio from "./pages/PublicPortfolio";
@@ -917,25 +918,18 @@ onNotify={(message) => {
   }
 
   if (path === "/templates") {
-  return <Templates onUseTemplate={handleUseTemplate}/>;
+    return (
+      <Templates
+        setPage={setPage}
+        onCreateNew={() => setPage("editor")}
+        onUseTemplate={handleUseTemplate}
+      />
+    );
   }
 
   if (path === "/settings") {
-  return (
-    <Settings
-      setPage={(page) => {
-        const routes = {
-          dashboard: "/",
-          portfolios: "/my-portfolios",
-          templates: "/templates",
-          settings: "/settings",
-        };
-
-        window.location.href = routes[page] || "/";
-      }}
-    />
-  );
-}
+    return <Settings setPage={setPage} />;
+  }
 
   if (path === "/published-portfolios") {
     return <PublishedPortfolios />;
@@ -1022,7 +1016,7 @@ onNotify={(message) => {
         </button>
 
         <div className="brand">
-          <h2>Pagecraft</h2>
+          <BrandLogo size="sm" />
         </div>
 
         <div className="portfolio-name">
@@ -1048,6 +1042,13 @@ onNotify={(message) => {
             }}
           >
             My Portfolios
+          </button>
+
+          <button
+            className="templates-nav-button"
+            onClick={() => setPage("templates")}
+          >
+            <LayoutTemplate size={15} aria-hidden="true" /> Templates
           </button>
 
           <button

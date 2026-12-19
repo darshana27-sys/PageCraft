@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import BrandLogo from "../BrandLogo";
 import "../../styles/dashboard/Sidebar.css";
 
 function Sidebar({ setPage, currentPage = "dashboard" }) {
@@ -19,8 +20,7 @@ const displayName =
   return (
     <aside className="dashboard-sidebar">
       <div className="sidebar-logo">
-        <div className="logo-icon">P</div>
-        <span>Pagecraft</span>
+        <BrandLogo size="md" />
       </div>
 
       <nav className="sidebar-navigation">

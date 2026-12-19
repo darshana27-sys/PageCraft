@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Circle, Eye, FileText, Rocket, Trash2 } from "lucide-react";
+import BrandLogo from "../components/BrandLogo";
 
 function PublishedPortfolios() {
   const [portfolios, setPortfolios] = useState([]);
@@ -60,7 +61,9 @@ function PublishedPortfolios() {
           >
             <ArrowLeft size={15} aria-hidden="true" /> Back to Editor
           </button>
-          <div className="pub-brand">Pagecraft</div>
+          <div className="pub-brand">
+            <BrandLogo size="sm" />
+          </div>
         </div>
 
         <div className="pub-header-nav">

@@ -4003,7 +4003,8 @@ SPACIOUS SPACING
    TOPBAR BUTTON EXTRAS
    ========================= */
 
-.my-portfolios-button {
+.my-portfolios-button,
+.templates-nav-button {
   border: 1px solid #dedfe6 !important;
   border-radius: 9px !important;
   padding: 0 13px !important;
@@ -4014,7 +4015,8 @@ SPACIOUS SPACING
   font-weight: 600 !important;
 }
 
-.my-portfolios-button:hover {
+.my-portfolios-button:hover,
+.templates-nav-button:hover {
   background: #f8fafc !important;
   border-color: #cbd5e1 !important;
 }
