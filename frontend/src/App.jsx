@@ -24,6 +24,7 @@ import html2canvas from "html2canvas";
 import {
   getSettings,
   getPortfolios,
+  mergeViewStats,
   saveOrUpdatePortfolio,
 } from "./utils/portfolioStore";
 
@@ -76,13 +77,47 @@ function App() {
 useEffect(() => {
   if (!localStorage.getItem("token")) return;
 
-  fetchPortfolios()
-    .then((data) => {
-      setPortfolios(data);
-    })
-    .catch((error) => {
-      console.error("Failed to load MongoDB portfolios:", error);
-    });
+  const syncPortfolios = () => {
+    fetchPortfolios()
+      .then((data) => {
+        setPortfolios(mergeViewStats(data));
+      })
+      .catch((error) => {
+        console.error("Failed to load MongoDB portfolios:", error);
+        setPortfolios((prev) => mergeViewStats(prev));
+      });
+  };
+
+  syncPortfolios();
+
+  const handleStorage = (event) => {
+    if (event.key === "pagecraft_view_stats" || event.key === "pagecraft_portfolios") {
+      setPortfolios((prev) => mergeViewStats(prev));
+    }
+  };
+
+  const handlePageShow = () => {
+    setPortfolios((prev) => mergeViewStats(prev));
+    syncPortfolios();
+  };
+
+  const handleVisibilityOrFocus = () => {
+    if (document.visibilityState === "hidden") return;
+    setPortfolios((prev) => mergeViewStats(prev));
+    syncPortfolios();
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener("pageshow", handlePageShow);
+  window.addEventListener("focus", handleVisibilityOrFocus);
+  document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("pageshow", handlePageShow);
+    window.removeEventListener("focus", handleVisibilityOrFocus);
+    document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+  };
 }, []);
 
   // Check if user clicked EDIT from My Portfolios
@@ -681,7 +716,7 @@ if (!portfolioId) {
 
 await publishPortfolioApi(portfolioId);
 const updatedPortfolios = await fetchPortfolios();
-setPortfolios(updatedPortfolios);
+setPortfolios(mergeViewStats(updatedPortfolios));
       let finalSlug = "";
 
       if (editId) {
@@ -901,8 +936,9 @@ if (path === "/dashboard") {
   window.location.href = `/editor?edit=true&portfolioId=${portfolio.id}`;
 }}
       onViewPortfolio={(portfolio) => {
-  window.location.href = `/p/${portfolio.slug}`;
-}}
+        localStorage.setItem("viewPortfolioData", JSON.stringify(portfolio));
+        window.location.href = `/p/${encodeURIComponent(portfolio.slug || portfolio.id)}`;
+      }}
 onCopyShareUrl={(portfolio) => {
   const shareUrl = `${window.location.origin}/p/${portfolio.slug}`;
   navigator.clipboard.writeText(shareUrl);

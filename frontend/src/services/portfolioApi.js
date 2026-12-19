@@ -17,13 +17,12 @@ export async function fetchPortfolios() {
   const data = await response.json();
 
   return data.map((portfolio) => ({
-  ...portfolio,
-  id: portfolio._id,
-  status: portfolio.published ? "Published" : "Draft",
-  views: portfolio.visitCount || 0,
-}));
+    ...portfolio,
+    id: portfolio._id,
+    status: portfolio.published ? "Published" : "Draft",
+    views: portfolio.visitCount || 0,
+  }));
 }
-
 
 export async function createPortfolio(data) {
   const token = localStorage.getItem("token");
@@ -44,7 +43,6 @@ export async function createPortfolio(data) {
   return await response.json();
 }
 
-
 export async function updatePortfolio(id, data) {
   const token = localStorage.getItem("token");
 
@@ -63,7 +61,6 @@ export async function updatePortfolio(id, data) {
 
   return await response.json();
 }
-
 
 export async function publishPortfolioApi(id) {
   const token = localStorage.getItem("token");
@@ -97,4 +94,27 @@ export async function fetchPortfolioById(id) {
   }
 
   return await response.json();
+}
+
+export async function fetchPublicPortfolio(slug) {
+  const response = await fetch(`${API_URL}/public/${encodeURIComponent(slug)}`, {
+    method: "GET",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch public portfolio");
+  }
+
+  return await response.json();
+}
+
+export async function recordPortfolioVisit(slugOrId) {
+  if (!slugOrId) return;
+  try {
+    await fetch(`${API_URL}/public/${encodeURIComponent(slugOrId)}/visit`, {
+      method: "POST",
+    });
+  } catch {
+    /* ignore if offline or endpoint unavailable */
+  }
 }

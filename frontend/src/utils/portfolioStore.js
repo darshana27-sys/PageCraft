@@ -1,5 +1,83 @@
 const STORAGE_KEY = "pagecraft_portfolios";
 const SETTINGS_KEY = "pagecraft_settings";
+const VIEW_STATS_KEY = "pagecraft_view_stats";
+
+function getViewStatsMap() {
+  try {
+    const raw = localStorage.getItem(VIEW_STATS_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function recordViewEvent({ id, slug } = {}) {
+  const keys = [id, slug].filter((k) => typeof k === "string" && k.trim());
+  if (keys.length === 0) return;
+
+  const now = new Date().toISOString();
+  const statsMap = getViewStatsMap();
+
+  for (const key of keys) {
+    const existing = statsMap[key] || { views: 0, viewHistory: [] };
+    const history = Array.isArray(existing.viewHistory) ? existing.viewHistory : [];
+    statsMap[key] = {
+      views: (existing.views || 0) + 1,
+      viewHistory: [...history, now],
+    };
+  }
+
+  try {
+    localStorage.setItem(VIEW_STATS_KEY, JSON.stringify(statsMap));
+  } catch {
+    /* ignore storage quota errors */
+  }
+
+  // Also keep localStorage portfolios in sync if present
+  const next = getPortfolios().map((item) => {
+    if (
+      (id && item.id === id) ||
+      (slug && item.slug === slug)
+    ) {
+      const history = Array.isArray(item.viewHistory) ? item.viewHistory : [];
+      return {
+        ...item,
+        views: (item.views || 0) + 1,
+        viewHistory: [...history, now],
+      };
+    }
+    return item;
+  });
+  savePortfolios(next);
+}
+
+export function mergeViewStats(portfolios = []) {
+  const statsMap = getViewStatsMap();
+
+  return portfolios.map((p) => {
+    const byId = p.id ? statsMap[p.id] : null;
+    const bySlug = p.slug ? statsMap[p.slug] : null;
+    const local = byId || bySlug;
+
+    const existingViews = p.views ?? p.visitCount ?? 0;
+    const localViews = local?.views || 0;
+    const mergedViews = Math.max(existingViews, localViews);
+
+    const existingHistory = Array.isArray(p.viewHistory) ? p.viewHistory : [];
+    const localHistory = Array.isArray(local?.viewHistory) ? local.viewHistory : [];
+    const mergedHistory = [...new Set([...existingHistory, ...localHistory])].sort();
+
+    return {
+      ...p,
+      title: p.title || p.portfolioName || p.name || "Untitled Portfolio",
+      role: p.role || p.profileTitle || "Portfolio",
+      initial: p.initial || (p.title || p.portfolioName || p.name || "P").charAt(0).toUpperCase(),
+      views: mergedViews,
+      viewHistory: mergedHistory,
+    };
+  });
+}
 
 export const DEFAULT_SETTINGS = {
   name: "",

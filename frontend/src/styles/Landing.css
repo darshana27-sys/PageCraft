@@ -176,7 +176,7 @@
   background: #35c96b;
 }
 
-.preview-content {
+.editor-preview .preview-content {
   display: grid;
   grid-template-columns: 190px 1fr 190px;
   min-height: 340px;
@@ -411,7 +411,7 @@
     font-size: 38px;
   }
 
-  .preview-content {
+  .editor-preview .preview-content {
     grid-template-columns: 1fr;
   }
 

@@ -595,7 +595,7 @@ button {
 
 .portfolio-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
 }
 
@@ -604,6 +604,9 @@ button {
   border: 1px solid #e7e9f2;
   border-radius: 15px;
   overflow: visible;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -653,6 +656,14 @@ button {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.preview-content > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .preview-avatar {
@@ -673,25 +684,41 @@ button {
   display: block;
   font-size: 14px;
   margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .preview-content span {
   display: block;
   font-size: 11px;
   color: #6f7588;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .portfolio-card-body {
   padding: 16px 17px 10px;
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+  flex: 1;
+}
+
+.portfolio-card-body > div {
+  min-width: 0;
+  flex: 1;
 }
 
 .portfolio-card-body h3 {
   margin: 0 0 5px;
   font-size: 14.5px;
   color: #181b2a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .portfolio-card-body p {
@@ -706,6 +733,8 @@ button {
   border-radius: 20px;
   font-size: 10.5px;
   font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .status.published {
@@ -768,10 +797,13 @@ button {
 .more-button {
   border: none;
   background: transparent;
-  font-size: 19px;
   color: #777d90;
-  padding: 4px 8px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
 }
 
 .more-button:hover {

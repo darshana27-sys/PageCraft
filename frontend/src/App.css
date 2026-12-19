@@ -3769,21 +3769,21 @@ SPACIOUS SPACING
   margin-bottom: 30px;
 }
 
-.portfolio-grid {
+.my-portfolios-page .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 25px;
 }
 
-.portfolio-card,
-.create-portfolio-card {
+.my-portfolios-page .portfolio-card,
+.my-portfolios-page .create-portfolio-card {
   background: white;
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
 }
 
-.portfolio-preview {
+.my-portfolios-page .portfolio-preview {
   height: 180px;
   border-radius: 12px;
   background: #eef0ff;
@@ -3795,24 +3795,24 @@ SPACIOUS SPACING
   margin-bottom: 18px;
 }
 
-.portfolio-card h3,
-.create-portfolio-card h3 {
+.my-portfolios-page .portfolio-card h3,
+.my-portfolios-page .create-portfolio-card h3 {
   margin: 8px 0;
 }
 
-.portfolio-card p,
-.create-portfolio-card p {
+.my-portfolios-page .portfolio-card p,
+.my-portfolios-page .create-portfolio-card p {
   color: #777;
   font-size: 14px;
 }
 
-.portfolio-card-actions {
+.my-portfolios-page .portfolio-card-actions {
   display: flex;
   gap: 10px;
   margin-top: 20px;
 }
 
-.portfolio-card-actions button {
+.my-portfolios-page .portfolio-card-actions button {
   flex: 1;
   padding: 10px;
   border: none;
