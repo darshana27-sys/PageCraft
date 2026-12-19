@@ -867,7 +867,8 @@ if (path === "/") {
 if (!localStorage.getItem("token") &&
     path !== "/login" &&
     path !== "/register" &&
-    path !=="/") {
+    path !=="/" &&
+  !path.startsWith("/p/")) {
   window.location.href = "/login";
   return null;
 }

@@ -20,6 +20,7 @@ export async function fetchPortfolios() {
   ...portfolio,
   id: portfolio._id,
   status: portfolio.published ? "Published" : "Draft",
+  views: portfolio.visitCount || 0,
 }));
 }
 

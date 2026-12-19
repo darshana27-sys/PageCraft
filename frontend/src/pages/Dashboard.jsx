@@ -103,6 +103,7 @@ function Dashboard({
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           setPage={setPage}
+          onCreateNew={onCreateNew}
         />
 
         <main className="dashboard-content">
@@ -121,23 +122,9 @@ function Dashboard({
                 engagement.
               </p>
             </div>
-
-            <div className="dashboard-header-actions">
-              <button
-                className="secondary-header-button"
-                onClick={() => setPage("templates")}
-              >
-                Browse Templates
-              </button>
-              <button
-                className="create-portfolio-button"
-                onClick={onCreateNew}
-              >
-                + Create Portfolio
-              </button>
+            
             </div>
-          </div>
-
+            
           {!isSearching && (
             <>
               {/* LIVE STATS */}

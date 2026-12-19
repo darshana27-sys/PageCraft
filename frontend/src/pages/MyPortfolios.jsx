@@ -102,7 +102,7 @@ const filteredPortfolios = portfolios.filter((portfolio) => {
 
           <button
             onClick={() => {
-              window.location.href = "/";
+              window.location.href = "/editor";
             }}
           >
             +

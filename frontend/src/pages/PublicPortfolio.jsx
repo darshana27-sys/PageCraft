@@ -3,78 +3,70 @@ import PortfolioCanvas from "../components/PortfolioCanvas";
 
 function PublicPortfolio() {
   const [portfolio, setPortfolio] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+  const loadPortfolio = async () => {
     const slug = decodeURIComponent(
       window.location.pathname.replace(/^\/p\//, "")
     );
-    let matchedPortfolio = null;
 
     try {
-      const listRaw = localStorage.getItem("publishedPortfolios");
-      if (listRaw && slug) {
-        const list = JSON.parse(listRaw);
-        matchedPortfolio =
-          list.find((p) => p.slug === slug || p.id === slug) || null;
+      // Fetch published portfolio from MongoDB
+      const response = await fetch(
+        `http://localhost:5000/api/public/portfolios/${encodeURIComponent(slug)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Published portfolio not found");
       }
-    } catch {
-      /* noop */
+
+      const data = await response.json();
+
+      // Keep existing PortfolioCanvas storage compatibility
+      localStorage.setItem("profileName", data.profileName || "");
+      localStorage.setItem("profileTitle", data.profileTitle || "");
+      localStorage.setItem("profileImage", data.profileImage || "");
+      localStorage.setItem("aboutHeading", data.aboutHeading || "");
+      localStorage.setItem("aboutText", data.aboutText || "");
+      localStorage.setItem("contactEmail", data.contactEmail || "");
+      localStorage.setItem("contactPhone", data.contactPhone || "");
+
+      localStorage.setItem(
+        "contactGithub",
+        data.contactGithub ?? data.socialLinks?.github ?? ""
+      );
+
+      localStorage.setItem(
+        "contactLinkedin",
+        data.contactLinkedin ?? data.socialLinks?.linkedin ?? ""
+      );
+
+      localStorage.setItem("skills", JSON.stringify(data.skills || []));
+      localStorage.setItem("projects", JSON.stringify(data.projects || []));
+      localStorage.setItem("experiences", JSON.stringify(data.experiences || []));
+      localStorage.setItem("education", JSON.stringify(data.education || []));
+
+      setPortfolio(data);
+    } catch (error) {
+      console.error("Failed to load public portfolio:", error);
+      setPortfolio(null);
     }
+    finally {
+  setLoading(false);
+}
+  };
 
-    const viewRaw = localStorage.getItem("viewPortfolioData");
-    if (viewRaw) {
-      localStorage.removeItem("viewPortfolioData");
-    }
+  loadPortfolio();
+}, []);
 
-    const savedPortfolio = matchedPortfolio
-      ? JSON.stringify(matchedPortfolio)
-      : viewRaw || localStorage.getItem("portfolioData");
-
-    if (savedPortfolio) {
-      try {
-        const data = JSON.parse(savedPortfolio);
-
-        // Load published content into the same storage
-        // that PortfolioCanvas uses
-        localStorage.setItem("profileName", data.profileName || "");
-        localStorage.setItem("profileTitle", data.profileTitle || "");
-        localStorage.setItem("profileImage", data.profileImage || "");
-        localStorage.setItem("aboutHeading", data.aboutHeading || "");
-        localStorage.setItem("aboutText", data.aboutText || "");
-        localStorage.setItem("contactEmail", data.contactEmail || "");
-        localStorage.setItem("contactPhone", data.contactPhone || "");
-        localStorage.setItem(
-          "contactGithub",
-          data.contactGithub ?? data.socialLinks?.github ?? ""
-        );
-        localStorage.setItem(
-          "contactLinkedin",
-          data.contactLinkedin ?? data.socialLinks?.linkedin ?? ""
-        );
-        localStorage.setItem(
-          "skills",
-          JSON.stringify(data.skills || [])
-        );
-        localStorage.setItem(
-          "projects",
-          JSON.stringify(data.projects || [])
-        );
-        localStorage.setItem(
-          "experiences",
-          JSON.stringify(data.experiences || [])
-        );
-        localStorage.setItem(
-          "education",
-          JSON.stringify(data.education || [])
-        );
-
-        setPortfolio(data);
-      } catch (error) {
-        console.error("Failed to load portfolio:", error);
-      }
-    }
-  }, []);
-
+if (loading) {
+  return (
+    <div className="public-portfolio">
+      <h2>Loading portfolio...</h2>
+    </div>
+  );
+}
   if (!portfolio) {
     return (
       <div className="public-portfolio">

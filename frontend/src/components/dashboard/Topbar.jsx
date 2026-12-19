@@ -7,6 +7,7 @@ function Topbar({
   onSearchChange,
   searchPlaceholder = "Search portfolios...",
   setPage,
+  onCreateNew
 }) {
   const settings = getSettings();
   const displayName = settings.name?.trim() || "User";
@@ -45,16 +46,13 @@ function Topbar({
         </div>
       )}
 
-      <div className="topbar-actions">
-        <button
-          type="button"
-          className="dashboard-avatar"
-          title={`${displayName} · Settings`}
-          onClick={() => setPage?.("settings")}
-        >
-          {initial}
-        </button>
-      </div>
+       <button
+    className="create-portfolio-button"
+    onClick={onCreateNew}
+  >
+    + Create Portfolio
+  </button>
+
     </header>
   );
 }

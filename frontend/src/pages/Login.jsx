@@ -32,7 +32,7 @@ function Login() {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      window.location.href = "/editor";
+      window.location.href = "/dashboard";
     } catch (error) {
       setMessage("Cannot connect to server. Please try again.");
     } finally {
