@@ -23,9 +23,6 @@ import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import {
   getSettings,
-  getPortfolios,
-  mergeViewStats,
-  saveOrUpdatePortfolio,
 } from "./utils/portfolioStore";
 
 const DEFAULT_SOCIALS = {
@@ -71,7 +68,7 @@ const [skills, setSkills] = useState(["Add Skill"]);
 const [projects, setProjects] = useState([]);
 const [experiences, setExperiences] = useState([]);
 const [education, setEducation] = useState([]);
-  const [portfolios, setPortfolios] = useState(() => getPortfolios());
+const [portfolios, setPortfolios] = useState([]);
   const [blocks, setBlocks] = useState([]);
   const [selectedBlockId, setSelectedBlockId] = useState(null);
 
@@ -95,47 +92,11 @@ const [education, setEducation] = useState([]);
 useEffect(() => {
   if (!localStorage.getItem("token")) return;
 
-  const syncPortfolios = () => {
     fetchPortfolios()
-      .then((data) => {
-        setPortfolios(mergeViewStats(data));
-      })
+      .then((data) => setPortfolios(data))
       .catch((error) => {
         console.error("Failed to load MongoDB portfolios:", error);
-        setPortfolios((prev) => mergeViewStats(prev));
       });
-  };
-
-  syncPortfolios();
-
-  const handleStorage = (event) => {
-    if (event.key === "pagecraft_view_stats" || event.key === "pagecraft_portfolios") {
-      setPortfolios((prev) => mergeViewStats(prev));
-    }
-  };
-
-  const handlePageShow = () => {
-    setPortfolios((prev) => mergeViewStats(prev));
-    syncPortfolios();
-  };
-
-  const handleVisibilityOrFocus = () => {
-    if (document.visibilityState === "hidden") return;
-    setPortfolios((prev) => mergeViewStats(prev));
-    syncPortfolios();
-  };
-
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener("pageshow", handlePageShow);
-  window.addEventListener("focus", handleVisibilityOrFocus);
-  document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener("pageshow", handlePageShow);
-    window.removeEventListener("focus", handleVisibilityOrFocus);
-    document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-  };
 }, []);
 
   // Check if user clicked EDIT from My Portfolios
@@ -626,11 +587,6 @@ setContactLinkedin(config.socialLinks.linkedin || "");
 
       const portfolioData = getPortfolioData();
 
-      localStorage.setItem(
-        "portfolioData",
-        JSON.stringify(portfolioData)
-      );
-
       const portfolioElement = document.querySelector(
   ".canvas-area .portfolio-page"
 );
@@ -638,7 +594,6 @@ setContactLinkedin(config.socialLinks.linkedin || "");
       let previewImage = "";
 
       if (portfolioElement) {
-        console.log("PORTFOLIO ELEMENT FOUND");
         const canvas = await html2canvas(
           portfolioElement,
           {
@@ -658,26 +613,11 @@ setContactLinkedin(config.socialLinks.linkedin || "");
 
         previewImage =
           canvas.toDataURL("image/png");
-
-        localStorage.setItem(
-          "portfolioPreview",
-          previewImage
-        );
       }
 
       // ---- Save to published portfolios list ---
       const displayName =
         portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
-      const existing = JSON.parse(localStorage.getItem("publishedPortfolios") || "[]");
-
-      const makeSlug = (title, idStr) => {
-        const base = (title || "")
-          .toLowerCase()
-          .trim()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "");
-        return base ? `${base}-${idStr.slice(-4)}` : `portfolio-${idStr}`;
-      };
 
       const editId = new URLSearchParams(window.location.search).get("portfolioId");
 
@@ -701,50 +641,19 @@ if (!portfolioId) {
   throw new Error("Portfolio ID was not received from MongoDB");
 }
 
-await publishPortfolioApi(portfolioId);
+const publishResult = await publishPortfolioApi(portfolioId);
+
+const finalSlug = publishResult.publicUrl?.split("/").pop();
+
+if (!finalSlug) {
+  throw new Error("Published portfolio slug was not received");
+}
+
 const updatedPortfolios = await fetchPortfolios();
-setPortfolios(mergeViewStats(updatedPortfolios));
-      let finalSlug = "";
+setPortfolios(updatedPortfolios);
 
-      if (editId) {
-        const idx = existing.findIndex((p) => p.id === editId);
-        if (idx !== -1) {
-          finalSlug =
-            existing[idx].slug || makeSlug(displayName, editId);
-          existing[idx] = {
-            ...existing[idx],
-            ...portfolioData,
-            slug: finalSlug,
-            preview: previewImage,
-            publishedAt: new Date().toISOString(),
-            name: displayName,
-          };
-        } else {
-          finalSlug = makeSlug(displayName, editId);
-          existing.push({
-            id: editId,
-            slug: finalSlug,
-            ...portfolioData,
-            preview: previewImage,
-            publishedAt: new Date().toISOString(),
-            name: displayName,
-          });
-        }
-      } else {
-        const newId = portfolioId;
-        finalSlug = makeSlug(displayName, newId);
-        existing.push({
-          id: newId,
-          slug: finalSlug,
-          ...portfolioData,
-          preview: previewImage,
-          publishedAt: new Date().toISOString(),
-          name: displayName,
-        });
-      }
+setPublishedSlug(finalSlug);
 
-      localStorage.setItem("publishedPortfolios", JSON.stringify(existing));
-      setPublishedSlug(finalSlug);
       // -------------------------------------------
 
       setPublished(true);
@@ -793,7 +702,7 @@ setPortfolios(mergeViewStats(updatedPortfolios));
     }
 
     const updatedPortfolios = await fetchPortfolios();
-    setPortfolios(mergeViewStats(updatedPortfolios));
+    setPortfolios(updatedPortfolios);
 
     setSaveStatus("Draft Saved");
     alert("Portfolio saved as draft successfully!");
@@ -970,8 +879,7 @@ if (path === "/dashboard") {
   window.location.href = `/editor?edit=true&portfolioId=${portfolio.id}`;
 }}
       onViewPortfolio={(portfolio) => {
-        localStorage.setItem("viewPortfolioData", JSON.stringify(portfolio));
-        window.location.href = `/p/${encodeURIComponent(portfolio.slug || portfolio.id)}`;
+        window.location.href = `/p/${encodeURIComponent(portfolio.slug)}`;
       }}
 onCopyShareUrl={(portfolio) => {
   const shareUrl = `${window.location.origin}/p/${portfolio.slug}`;
@@ -1066,6 +974,22 @@ profileTitle={profileTitle}
 setProfileTitle={setProfileTitle}
 profileImage={profileImage}
 setProfileImage={setProfileImage}
+aboutHeading={aboutHeading}
+setAboutHeading={setAboutHeading}
+aboutText={aboutText}
+setAboutText={setAboutText}
+contactEmail={contactEmail}
+setContactEmail={setContactEmail}
+contactPhone={contactPhone}
+setContactPhone={setContactPhone}
+skills={skills}
+setSkills={setSkills}
+projects={projects}
+setProjects={setProjects}
+experiences={experiences}
+setExperiences={setExperiences}
+education={education}
+setEducation={setEducation}
           previewMode={true}
         />
 
@@ -1083,9 +1007,14 @@ setProfileImage={setProfileImage}
       <header className="topbar">
         <button
           className="back-dashboard-button"
-          onClick={() => {
-            setPortfolios(getPortfolios());
-            setPage("dashboard");
+          onClick={async() => {
+            try {
+      const data = await fetchPortfolios();
+      setPortfolios(data);
+    } catch (error) {
+      console.error("Failed to refresh portfolios:", error);
+    }
+    setPage("dashboard");
           }}
         >
           <ArrowLeft size={15} style={{ marginRight: "6px", verticalAlign: "middle" }} aria-hidden="true" /> Dashboard
@@ -1236,6 +1165,22 @@ profileTitle={profileTitle}
 setProfileTitle={setProfileTitle}
 profileImage={profileImage}
 setProfileImage={setProfileImage}
+aboutHeading={aboutHeading}
+setAboutHeading={setAboutHeading}
+aboutText={aboutText}
+setAboutText={setAboutText}
+contactEmail={contactEmail}
+setContactEmail={setContactEmail}
+contactPhone={contactPhone}
+setContactPhone={setContactPhone}
+skills={skills}
+setSkills={setSkills}
+projects={projects}
+setProjects={setProjects}
+experiences={experiences}
+setExperiences={setExperiences}
+education={education}
+setEducation={setEducation}
             previewMode={false}
             onDirty={markUnsaved}
             onLoadStarter={loadStarterTemplate}

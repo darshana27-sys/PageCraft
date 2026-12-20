@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import PortfolioCanvas from "../components/PortfolioCanvas";
 import { fetchPublicPortfolio } from "../services/portfolioApi";
-import { recordViewEvent } from "../utils/portfolioStore";
 
 function PublicPortfolio() {
   const [portfolio, setPortfolio] = useState(null);
   const [loading, setLoading] = useState(true);
-  const viewRecordedRef = useRef(false);
 
   useEffect(() => {
   let isMounted = true;

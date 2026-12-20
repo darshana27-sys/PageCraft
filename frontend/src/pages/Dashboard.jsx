@@ -3,7 +3,6 @@ import { ArrowRight, LayoutGrid, MoreVertical, Plus, Sparkles } from "lucide-rea
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import {
-  deletePortfolio,
   formatRelativeTime,
   getDashboardAnalytics,
   getThemePreviewClass,

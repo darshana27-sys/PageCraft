@@ -1,57 +1,80 @@
+
 import { useEffect, useState } from "react";
-import { ArrowLeft, Circle, Eye, FileText, Rocket, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Circle,
+  Eye,
+  FileText,
+  Rocket,
+  Trash2,
+} from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
+import {
+  fetchPortfolios,
+  updatePortfolio,
+} from "../services/portfolioApi";
 
 function PublishedPortfolios() {
   const [portfolios, setPortfolios] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadPortfolios = async () => {
+    try {
+      setError("");
+      const data = await fetchPortfolios();
+
+      const published = data
+        .filter((p) => p.status === "Published" || p.published === true)
+        .sort(
+          (a, b) =>
+            new Date(b.publishedAt || b.updatedAt || 0) -
+            new Date(a.publishedAt || a.updatedAt || 0)
+        );
+
+      setPortfolios(published);
+    } catch (err) {
+      console.error("Failed to load published portfolios:", err);
+      setError("Could not load published portfolios. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const raw = localStorage.getItem("publishedPortfolios");
-    if (raw) {
-      try {
-        const data = JSON.parse(raw);
-        // Sort newest first
-        setPortfolios([...data].reverse());
-      } catch {
-        setPortfolios([]);
-      }
-    }
+    loadPortfolios();
   }, []);
 
-  const handleDelete = (id) => {
-    const raw = localStorage.getItem("publishedPortfolios");
-    if (!raw) return;
+  const handleDelete = async (portfolio) => {
+    if (!window.confirm(
+      `Remove "${portfolio.title || portfolio.name}" from published portfolios?`
+    )) return;
+
     try {
-      const data = JSON.parse(raw);
-      const updated = data.filter((p) => p.id !== id);
-      localStorage.setItem("publishedPortfolios", JSON.stringify(updated));
-      setPortfolios([...updated].reverse());
-    } catch {
-      /* noop */
+      await updatePortfolio(portfolio.id, { published: false });
+      await loadPortfolios();
+    } catch (err) {
+      console.error("Failed to unpublish portfolio:", err);
+      alert("Failed to remove portfolio. Please try again.");
     }
   };
 
   const handleView = (portfolio) => {
-    // Store selected portfolio as fallback and navigate to its unique URL
-    localStorage.setItem("viewPortfolioData", JSON.stringify(portfolio));
-    window.location.href = `/p/${portfolio.slug || portfolio.id}`;
+    if (!portfolio.slug) {
+      alert("This portfolio does not have a public URL.");
+      return;
+    }
+
+    window.location.href = `/p/${encodeURIComponent(portfolio.slug)}`;
   };
 
   const handleEdit = (portfolio) => {
-    // Load this portfolio's data into the editor
-    localStorage.setItem("portfolioData", JSON.stringify(portfolio));
-    if (portfolio.preview) {
-      localStorage.setItem("portfolioPreview", portfolio.preview);
-    }
-    window.location.href = `/editor?edit=true&portfolioId=${encodeURIComponent(
-      portfolio.id
-    )}`;
+    window.location.href =
+      `/editor?edit=true&portfolioId=${encodeURIComponent(portfolio.id)}`;
   };
 
   return (
     <div className="published-portfolios-page">
-
-      {/* Header */}
       <div className="pub-header">
         <div className="pub-header-left">
           <button
@@ -77,9 +100,7 @@ function PublishedPortfolios() {
         </div>
       </div>
 
-      {/* Page body */}
       <div className="pub-body">
-
         <div className="pub-title-row">
           <div>
             <h1 className="pub-title">Published Portfolios</h1>
@@ -96,7 +117,18 @@ function PublishedPortfolios() {
           </button>
         </div>
 
-        {portfolios.length === 0 ? (
+        {loading ? (
+          <div className="pub-empty">
+            <h2>Loading published portfolios...</h2>
+          </div>
+        ) : error ? (
+          <div className="pub-empty">
+            <h2>{error}</h2>
+            <button className="pub-create-button" onClick={loadPortfolios}>
+              Retry
+            </button>
+          </div>
+        ) : portfolios.length === 0 ? (
           <div className="pub-empty">
             <div className="pub-empty-icon">
               <Rocket size={36} aria-hidden="true" />
@@ -117,18 +149,15 @@ function PublishedPortfolios() {
           <div className="pub-grid">
             {portfolios.map((p) => (
               <div key={p.id} className="pub-card">
-
-                {/* Preview thumbnail */}
                 <div className="pub-card-thumb">
                   {p.preview ? (
-                    <img src={p.preview} alt={p.name} />
+                    <img src={p.preview} alt={p.title || p.name || "Portfolio"} />
                   ) : (
                     <div className="pub-card-thumb-empty">
                       <span><FileText size={28} aria-hidden="true" /></span>
                     </div>
                   )}
 
-                  {/* Hover overlay */}
                   <div className="pub-card-overlay">
                     <button
                       className="pub-overlay-view"
@@ -140,22 +169,28 @@ function PublishedPortfolios() {
                   </div>
                 </div>
 
-                {/* Card info */}
                 <div className="pub-card-body">
-
                   <div className="pub-card-info">
-                    <h3 className="pub-card-name">{p.name || "Untitled Portfolio"}</h3>
+                    <h3 className="pub-card-name">
+                      {p.title || p.name || "Untitled Portfolio"}
+                    </h3>
                     <p className="pub-card-date">
-                      Published {new Date(p.publishedAt).toLocaleDateString("en-US", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      Published{" "}
+                      {p.publishedAt
+                        ? new Date(p.publishedAt).toLocaleDateString("en-US", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "Recently"}
                     </p>
                   </div>
 
                   <div className="pub-card-badges">
-                    <span className="pub-badge pub-badge-live" style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <span
+                      className="pub-badge pub-badge-live"
+                      style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
+                    >
                       <Circle size={8} fill="currentColor" aria-hidden="true" /> Live
                     </span>
                     {p.theme && (
@@ -180,24 +215,21 @@ function PublishedPortfolios() {
                     </button>
                     <button
                       className="pub-btn pub-btn-delete"
-                      onClick={() => handleDelete(p.id)}
-                      title="Remove from published"
-                      aria-label="Remove from published"
+                      onClick={() => handleDelete(p)}
+                      title="Unpublish portfolio"
+                      aria-label="Unpublish portfolio"
                     >
                       <Trash2 size={15} aria-hidden="true" />
                     </button>
                   </div>
-
                 </div>
               </div>
             ))}
           </div>
         )}
-
       </div>
     </div>
   );
 }
 
 export default PublishedPortfolios;
-
