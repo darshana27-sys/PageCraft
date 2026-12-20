@@ -122,3 +122,37 @@ export function fetchPublicPortfolio(slug) {
 
   return request;
 }
+
+export async function deletePortfolioApi(id) {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete portfolio");
+  }
+
+  return await response.json();
+}
+
+export async function deleteAllPortfoliosApi() {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${API_URL}/user/all`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete portfolios");
+  }
+
+  return await response.json();
+}

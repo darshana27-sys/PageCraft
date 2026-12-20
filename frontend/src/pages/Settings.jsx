@@ -1,21 +1,36 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import {
-  clearAllPortfolios,
   DEFAULT_SETTINGS,
-  getPortfolios,
   getSettings,
   saveSettings,
 } from "../utils/portfolioStore";
+
+import {
+  fetchPortfolios,
+  deleteAllPortfoliosApi,
+} from "../services/portfolioApi";
+
 import "../styles/dashboard/Settings.css";
 
 function Settings({ setPage, onPortfoliosChange }) {
   const [form, setForm] = useState(() => getSettings());
   const [savedNotice, setSavedNotice] = useState("");
-  const [portfolioCount, setPortfolioCount] = useState(
-    () => getPortfolios().length
-  );
+  const [portfolioCount, setPortfolioCount] = useState(0);
+
+    useEffect(() => {
+    const loadPortfolios = async () => {
+      try {
+        const portfolios = await fetchPortfolios();
+        setPortfolioCount(portfolios.length);
+      } catch (error) {
+        console.error("Failed to load portfolios:", error);
+      }
+    };
+
+    loadPortfolios();
+  }, []);
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -34,20 +49,32 @@ function Settings({ setPage, onPortfoliosChange }) {
     setSavedNotice("Reset to default preferences.");
   };
 
-  const handleExportJson = () => {
-    const portfolios = getPortfolios();
+  const handleExportJson = async() => {
+    try{
+    const portfolios = await fetchPortfolios();
+    if (portfolios.length === 0) {
+      alert("No portfolios available to export.");
+      return;
+    }
     const blob = new Blob([JSON.stringify(portfolios, null, 2)], {
       type: "application/json",
     });
+
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
+
     link.href = url;
     link.download = "pagecraft-portfolios.json";
     link.click();
     URL.revokeObjectURL(url);
+  }
+  catch (error) {
+    console.error("Export failed:", error);
+    alert("Failed to export portfolios.");
+  }
   };
 
-  const handleClearPortfolios = () => {
+  const handleClearPortfolios = async () => {
     if (portfolioCount === 0) return;
     if (
       !window.confirm(
@@ -56,10 +83,17 @@ function Settings({ setPage, onPortfoliosChange }) {
     ) {
       return;
     }
-    const empty = clearAllPortfolios();
+    try{
+       await deleteAllPortfoliosApi();
+
     setPortfolioCount(0);
-    onPortfoliosChange?.(empty);
-    setSavedNotice("All local portfolios cleared.");
+    onPortfoliosChange?.([]);
+
+    setSavedNotice("All portfolios deleted successfully.");
+    }catch(error){
+          console.error("Failed to delete portfolios:", error);
+    setSavedNotice("Failed to delete portfolios. Please try again.");
+    }
   };
 
   return (
@@ -67,7 +101,12 @@ function Settings({ setPage, onPortfoliosChange }) {
       <Sidebar setPage={setPage} currentPage="settings" />
 
       <div className="dashboard-main">
-        <Topbar setPage={setPage} />
+        <Topbar
+  setPage={setPage}
+  onCreateNew={() => {
+    window.location.href = "/editor";
+  }}
+/>
 
         <main className="settings-page">
           <div className="settings-header">

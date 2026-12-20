@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import "../styles/Register.css";
+import BrandLogo from "../components/BrandLogo";
 
 function Register() {
   const [name, setName] = useState("");
@@ -44,27 +45,8 @@ function Register() {
 
         {/* Brand Logo */}
         <div className="register-brand">
-          <div className="register-brand-icon">
-            <svg
-              width="21"
-              height="21"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-              <path d="m3 12 9 5 9-5" />
-              <path d="m3 16 9 5 9-5" />
-            </svg>
-          </div>
-
-          <span className="register-brand-name">
-            Page<span>craft</span>
-          </span>
-        </div>
+  <BrandLogo size="lg" />
+</div>
 
         {/* Heading */}
         <h4 className="register-title">Create your account</h4>

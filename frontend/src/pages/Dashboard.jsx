@@ -14,6 +14,7 @@ import {
   publishPortfolioApi,
   fetchPortfolios,
   updatePortfolio,
+  deletePortfolioApi
 } from "../services/portfolioApi";
 
 function Dashboard({
@@ -141,12 +142,20 @@ const handleToggleStatus = async (id) => {
   }
 };
 
-  const handleDelete = (id, title) => {
+  const handleDelete = async(id, title) => {
     if (!window.confirm(`Delete "${title}"?`)) return;
-    const updated = deletePortfolio(id);
-    onPortfoliosChange(updated);
-    setOpenMenuId(null);
-    onNotify?.(`Deleted "${title}".`);
+    try{
+      await deletePortfolioApi(id)
+      const updated = await fetchPortfolios();
+
+      onPortfoliosChange(updated);
+      setOpenMenuId(null);
+      onNotify?.(`Deleted "${title}" successfully.`);
+    } catch(error){
+      console.error("Failed to delete portfolio:", error);
+      onNotify?.("Failed to delete portfolio. Please try again.");
+
+    }  
   };
 
   return (

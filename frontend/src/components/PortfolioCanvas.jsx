@@ -84,44 +84,39 @@ function PortfolioCanvas({
   spacing,
   background,
   socialLinks,
+  profileName,
+  setProfileName,
+  profileTitle,
+  setProfileTitle,
+  profileImage,
+  setProfileImage,
+  aboutHeading,
+setAboutHeading,
+aboutText,
+setAboutText,
+contactEmail,
+setContactEmail,
+contactPhone,
+setContactPhone,
+contactGithub,
+setContactGithub,
+contactLinkedin,
+setContactLinkedin,
+skills,
+setSkills,
+projects,
+setProjects,
+experiences,
+setExperiences,
+education,
+setEducation,
   previewMode,
   onDirty,
   onLoadStarter,
 }) {
 
-  // =========================
-  // PROFILE
-  // =========================
-
-  const [profileName, setProfileName] = useState(
-    () => localStorage.getItem("profileName") || "Your Name"
-  );
-
-  const [profileTitle, setProfileTitle] = useState(
-    () => localStorage.getItem("profileTitle") || "Your Professional Title"
-  );
-
-  const [profileImage, setProfileImage] = useState(
-    () => localStorage.getItem("profileImage") || null
-  );
 
   const [imageError, setImageError] = useState("");
-  
-  useEffect(() => {
-    localStorage.setItem("profileName", profileName);
-  }, [profileName]);
-
-  useEffect(() => {
-    localStorage.setItem("profileTitle", profileTitle);
-  }, [profileTitle]);
-
-  useEffect(() => {
-    if (profileImage) {
-      localStorage.setItem("profileImage", profileImage);
-    } else {
-      localStorage.removeItem("profileImage");
-    }
-  }, [profileImage]);
 
   const getInitials = (name) => {
     const words = name.trim().split(/\s+/).filter(Boolean);
@@ -137,25 +132,55 @@ function PortfolioCanvas({
     ).toUpperCase();
   };
 
-  const handleProfileImageChange = (event) => {
-    const file = event.target.files?.[0];
+  const handleProfileImageChange = async (event) => {
+  const file = event.target.files?.[0];
 
-    if (!file) return;
+  if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setImageError("Please select a valid image file (PNG, JPG, WebP).");
-      return;
+  if (!file.type.startsWith("image/")) {
+    setImageError("Please select a valid image file.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    setImageError("Image size must be less than 5 MB.");
+    return;
+  }
+
+  try {
+    setImageError("Uploading image...");
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch(
+      "http://localhost:5000/api/uploads/image",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: formData,
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Image upload failed");
     }
 
-    const reader = new FileReader();
+    setProfileImage(data.imageUrl);
+    setImageError("");
+    onDirty?.();
 
-    reader.onload = () => {
-      setProfileImage(reader.result);
-      onDirty?.();
-    };
-
-    reader.readAsDataURL(file);
-  };
+  } catch (error) {
+    console.error("Image upload error:", error);
+    setImageError(error.message || "Failed to upload image.");
+  } finally {
+    event.target.value = "";
+  }
+};
 
   const removeProfileImage = () => {
     setProfileImage(null);
@@ -172,87 +197,10 @@ function PortfolioCanvas({
     return url;
   };
 
-  // =========================
-  // ABOUT
-  // =========================
-
-  const [aboutHeading, setAboutHeading] = useState(
-    () => localStorage.getItem("aboutHeading") || "About Me"
-  );
-
-  const [aboutText, setAboutText] = useState(
-    () =>
-      localStorage.getItem("aboutText") ||
-      "Add a short introduction about yourself..."
-  );
-
-  useEffect(() => {
-    localStorage.setItem("aboutHeading", aboutHeading);
-  }, [aboutHeading]);
-
-  useEffect(() => {
-    localStorage.setItem("aboutText", aboutText);
-  }, [aboutText]);
-
-  // =========================
-  // CONTACT
-  // =========================
-
-  const [contactEmail, setContactEmail] = useState(
-    () =>
-      localStorage.getItem("contactEmail") ||
-      "alex@example.com"
-  );
-
-  const [contactPhone, setContactPhone] = useState(
-    () =>
-      localStorage.getItem("contactPhone") ||
-      "+1 (555) 234-5678"
-  );
-
-  const [contactGithub, setContactGithub] = useState(
-    () =>
-      localStorage.getItem("contactGithub") ||
-      socialLinks?.github ||
-      "github.com/username"
-  );
-
-  const [contactLinkedin, setContactLinkedin] = useState(
-    () =>
-      localStorage.getItem("contactLinkedin") ||
-      socialLinks?.linkedin ||
-      "linkedin.com/in/username"
-  );
-
-  useEffect(() => {
-    localStorage.setItem("contactEmail", contactEmail);
-  }, [contactEmail]);
-
-  useEffect(() => {
-    localStorage.setItem("contactPhone", contactPhone);
-  }, [contactPhone]);
-
-  useEffect(() => {
-    localStorage.setItem("contactGithub", contactGithub);
-  }, [contactGithub]);
-
-  useEffect(() => {
-    localStorage.setItem("contactLinkedin", contactLinkedin);
-  }, [contactLinkedin]);
-
+  
   // =========================
   // SKILLS
   // =========================
-
-  const [skills, setSkills] = useState(() => {
-    const saved = localStorage.getItem("skills");
-
-    return saved ? JSON.parse(saved) : ["Add Skill"];
-  });
-
-  useEffect(() => {
-    localStorage.setItem("skills", JSON.stringify(skills));
-  }, [skills]);
 
   const addSkill = () => {
     setSkills((currentSkills) => [
@@ -265,30 +213,6 @@ function PortfolioCanvas({
   // =========================
   // PROJECTS
   // =========================
-
-  const [projects, setProjects] = useState(() => {
-    const saved = localStorage.getItem("projects");
-
-    return saved
-      ? JSON.parse(saved)
-      : [
-          {
-            id: 1,
-            title: "Project Title",
-            description:
-              "Add a short summary of what you built and the impact it had...",
-            tags: ["React", "TypeScript"],
-            link: "",
-          },
-        ];
-  });
-
-  useEffect(() => {
-    localStorage.setItem(
-      "projects",
-      JSON.stringify(projects)
-    );
-  }, [projects]);
 
   const addProject = () => {
     setProjects((currentProjects) => [
@@ -309,30 +233,6 @@ function PortfolioCanvas({
   // EXPERIENCE
   // =========================
 
-  const [experiences, setExperiences] = useState(() => {
-    const saved = localStorage.getItem("experiences");
-
-    return saved
-      ? JSON.parse(saved)
-      : [
-          {
-            id: 1,
-            title: "Job Title",
-            details:
-              "Company Name Â· Start Year â€” End Year",
-            summary:
-              "Describe your key responsibilities, tech stack, or measurable results...",
-          },
-        ];
-  });
-
-  useEffect(() => {
-    localStorage.setItem(
-      "experiences",
-      JSON.stringify(experiences)
-    );
-  }, [experiences]);
-
   const addExperience = () => {
     setExperiences((currentExperiences) => [
       ...currentExperiences,
@@ -351,29 +251,6 @@ function PortfolioCanvas({
   // =========================
   // EDUCATION
   // =========================
-
-  const [education, setEducation] = useState(() => {
-    const saved = localStorage.getItem("education");
-
-    return saved
-      ? JSON.parse(saved)
-      : [
-          {
-            id: 1,
-            degree: "Degree / Course",
-            details:
-              "Institution Name Â· Start Year â€” End Year",
-            summary: "",
-          },
-        ];
-  });
-
-  useEffect(() => {
-    localStorage.setItem(
-      "education",
-      JSON.stringify(education)
-    );
-  }, [education]);
 
   const addEducation = () => {
     setEducation((currentEducation) => [

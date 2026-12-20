@@ -53,6 +53,24 @@ function App() {
   });
 
   const [portfolioName, setPortfolioName] = useState("My Dev Portfolio");
+  const [profileName, setProfileName] = useState("Your Name");
+const [profileTitle, setProfileTitle] = useState("Your Professional Title");
+const [profileImage, setProfileImage] = useState(null);
+const [aboutHeading, setAboutHeading] = useState("About Me");
+const [aboutText, setAboutText] = useState(
+  "Add a short introduction about yourself..."
+);
+
+const [contactEmail, setContactEmail] = useState("");
+const [contactPhone, setContactPhone] = useState("");
+const [contactGithub, setContactGithub] = useState("");
+const [contactLinkedin, setContactLinkedin] = useState("");
+
+const [skills, setSkills] = useState(["Add Skill"]);
+
+const [projects, setProjects] = useState([]);
+const [experiences, setExperiences] = useState([]);
+const [education, setEducation] = useState([]);
   const [portfolios, setPortfolios] = useState(() => getPortfolios());
   const [blocks, setBlocks] = useState([]);
   const [selectedBlockId, setSelectedBlockId] = useState(null);
@@ -179,48 +197,47 @@ useEffect(() => {
         ]);
         setHistoryIndex(0);
 
-        localStorage.setItem("profileName", data.profileName || "");
-        localStorage.setItem("profileTitle", data.profileTitle || "");
-        localStorage.setItem("profileImage", data.profileImage || "");
-        localStorage.setItem("aboutHeading", data.aboutHeading || "");
-        localStorage.setItem("aboutText", data.aboutText || "");
-        localStorage.setItem("contactEmail", data.contactEmail || "");
-        localStorage.setItem("contactPhone", data.contactPhone || "");
-        localStorage.setItem(
-          "contactGithub",
-          data.contactGithub ?? loadedSocials.github ?? ""
-        );
-        localStorage.setItem(
-          "contactLinkedin",
-          data.contactLinkedin ?? loadedSocials.linkedin ?? ""
-        );
-        localStorage.setItem("skills", JSON.stringify(data.skills || []));
-        localStorage.setItem("projects", JSON.stringify(data.projects || []));
-        localStorage.setItem(
-          "experiences",
-          JSON.stringify(data.experiences || [])
-        );
-        localStorage.setItem(
-          "education",
-          JSON.stringify(data.education || [])
-        );
+        setProfileName(data.profileName || "Your Name");
+        setProfileTitle(data.profileTitle || "Your Professional Title");
+        setProfileImage(data.profileImage || null);
+       setAboutHeading(data.aboutHeading || "About Me");
+setAboutText(data.aboutText || "");
+
+setContactEmail(data.contactEmail || "");
+setContactPhone(data.contactPhone || "");
+
+setContactGithub(
+  data.contactGithub ?? loadedSocials.github ?? ""
+);
+
+setContactLinkedin(
+  data.contactLinkedin ?? loadedSocials.linkedin ?? ""
+);
+
+setSkills(data.skills || []);
+setProjects(data.projects || []);
+setExperiences(data.experiences || []);
+setEducation(data.education || []);
       }
     } else {
+      const settings = getSettings();
       
       // NEW PORTFOLIO â†’ clear old editor content BEFORE Canvas renders
-      localStorage.removeItem("profileName");
-      localStorage.removeItem("profileTitle");
-      localStorage.removeItem("profileImage");
-      localStorage.removeItem("aboutHeading");
-      localStorage.removeItem("aboutText");
-      localStorage.removeItem("contactEmail");
-      localStorage.removeItem("contactPhone");
-      localStorage.removeItem("contactGithub");
-      localStorage.removeItem("contactLinkedin");
-      localStorage.removeItem("skills");
-      localStorage.removeItem("projects");
-      localStorage.removeItem("experiences");
-      localStorage.removeItem("education");
+     setProfileName("Your Name");
+setProfileTitle("Your Professional Title");
+setProfileImage(null);
+setAboutHeading("About Me");
+setAboutText(settings.bio || "");
+
+setContactEmail(settings.email || "");
+setContactPhone("");
+setContactGithub("");
+setContactLinkedin("");
+
+setSkills(["Add Skill"]);
+setProjects([]);
+setExperiences([]);
+setEducation([]);
 
       const emptySocials = {
         github: "",
@@ -229,8 +246,6 @@ useEffect(() => {
         email: "",
         phone: "",
       };
-
-      const settings = getSettings();
 
 const newPortfolioName = "My Dev Portfolio";
 const newTheme = settings.defaultTheme || "alabaster";
@@ -241,10 +256,9 @@ const selectedTheme =
   THEME_PRESETS.find((preset) => preset.id === newTheme) ||
   THEME_PRESETS[0];
 
-localStorage.setItem("profileName", settings.name || "");
-localStorage.setItem("profileTitle", settings.role || "");
-localStorage.setItem("aboutText", settings.bio || "");
-localStorage.setItem("contactEmail", settings.email || "");
+setProfileName(settings.name || "Your Name");
+setProfileTitle(settings.role || "Your Professional Title");
+setProfileImage(null);
 
 isRestoringRef.current = true;
 
@@ -375,81 +389,76 @@ setHistoryIndex(0);
       { id: base + 7, type: "Contact" },
     ];
 
-    localStorage.setItem("profileName", "Alex Rivera");
-    localStorage.setItem("profileTitle", "Full-Stack Product Engineer");
-    localStorage.removeItem("profileImage");
-    localStorage.setItem("aboutHeading", "About Me");
-    localStorage.setItem(
-      "aboutText",
-      "I design and build fast, accessible web applications with clean architecture and thoughtful UX. Over the past 4 years I've shipped developer tools, design systems, and SaaS dashboards from 0 to 1."
-    );
-    localStorage.setItem("contactEmail", "alex.rivera@example.com");
-    localStorage.setItem("contactPhone", "+1 (415) 890-4312");
-    localStorage.setItem("contactGithub", "github.com/alexrivera");
-    localStorage.setItem("contactLinkedin", "linkedin.com/in/alexrivera");
-    localStorage.setItem(
-      "skills",
-      JSON.stringify([
-        "React",
-        "TypeScript",
-        "Node.js",
-        "Next.js",
-        "PostgreSQL",
-        "Tailwind CSS",
-        "Figma",
-      ])
-    );
-    localStorage.setItem(
-      "projects",
-      JSON.stringify([
-        {
-          id: base + 101,
-          title: "Pulse Analytics",
-          description:
-            "Real-time product metrics dashboard with a custom query builder and automated anomaly alerts for SaaS teams.",
-          tags: ["React", "TypeScript", "PostgreSQL"],
-          link: "https://github.com/alexrivera/pulse-analytics",
-        },
-        {
-          id: base + 102,
-          title: "Dockyard CLI",
-          description:
-            "Zero-config local container orchestrator and log viewer built to speed up microservice onboarding.",
-          tags: ["Node.js", "Docker", "CLI"],
-          link: "https://github.com/alexrivera/dockyard",
-        },
-      ])
-    );
-    localStorage.setItem(
-      "experiences",
-      JSON.stringify([
-        {
-          id: base + 201,
-          title: "Senior Frontend Engineer",
-          details: "Linearity Labs Â· 2023 â€” Present",
-          summary:
-            "Led the design system migration and reduced dashboard bundle size by 38% across core customer workflows.",
-        },
-        {
-          id: base + 202,
-          title: "Software Engineer",
-          details: "Northstar Cloud Â· 2021 â€” 2023",
-          summary:
-            "Built billing, usage metering, and collaborative workspace APIs serving 12,000+ monthly active teams.",
-        },
-      ])
-    );
-    localStorage.setItem(
-      "education",
-      JSON.stringify([
-        {
-          id: base + 301,
-          degree: "B.S. in Computer Science",
-          details: "University of Washington Â· 2017 â€” 2021",
-          summary: "Focus in Human-Computer Interaction and Distributed Systems.",
-        },
-      ])
-    );
+    setProfileName("Alex Rivera");
+setProfileTitle("Full-Stack Product Engineer");
+setProfileImage(null);
+
+setAboutHeading("About Me");
+
+setAboutText(
+  "I design and build fast, accessible web applications with clean architecture and thoughtful UX. Over the past 4 years I've shipped developer tools, design systems, and SaaS dashboards from 0 to 1."
+);
+
+setContactEmail("alex.rivera@example.com");
+setContactPhone("+1 (415) 890-4312");
+setContactGithub("github.com/alexrivera");
+setContactLinkedin("linkedin.com/in/alexrivera");
+
+setSkills([
+  "React",
+  "TypeScript",
+  "Node.js",
+  "Next.js",
+  "PostgreSQL",
+  "Tailwind CSS",
+  "Figma",
+]);
+
+setProjects([
+  {
+    id: base + 101,
+    title: "Pulse Analytics",
+    description:
+      "Real-time product metrics dashboard with a custom query builder and automated anomaly alerts for SaaS teams.",
+    tags: ["React", "TypeScript", "PostgreSQL"],
+    link: "https://github.com/alexrivera/pulse-analytics",
+  },
+  {
+    id: base + 102,
+    title: "Dockyard CLI",
+    description:
+      "Zero-config local container orchestrator and log viewer built to speed up microservice onboarding.",
+    tags: ["Node.js", "Docker", "CLI"],
+    link: "https://github.com/alexrivera/dockyard",
+  },
+]);
+
+setExperiences([
+  {
+    id: base + 201,
+    title: "Senior Frontend Engineer",
+    details: "Linearity Labs · 2023 — Present",
+    summary:
+      "Led the design system migration and reduced dashboard bundle size by 38% across core customer workflows.",
+  },
+  {
+    id: base + 202,
+    title: "Software Engineer",
+    details: "Northstar Cloud · 2021 — 2023",
+    summary:
+      "Built billing, usage metering, and collaborative workspace APIs serving 12,000+ monthly active teams.",
+  },
+]);
+
+setEducation([
+  {
+    id: base + 301,
+    degree: "B.S. in Computer Science",
+    details: "University of Washington · 2017 — 2021",
+    summary:
+      "Focus in Human-Computer Interaction and Distributed Systems.",
+  },
+]);
 
     setSocialLinks({
       github: "https://github.com/alexrivera",
@@ -490,19 +499,22 @@ setHistoryIndex(0);
     setBlocks(newBlocks);
 
     // Store content for PortfolioCanvas
-    localStorage.setItem("profileName", content.profileName || "");
-    localStorage.setItem("profileTitle", content.profileTitle || "");
-    localStorage.removeItem("profileImage");
-    localStorage.setItem("aboutHeading", content.aboutHeading || "");
-    localStorage.setItem("aboutText", content.aboutText || "");
-    localStorage.setItem("skills", JSON.stringify(content.skills || []));
-    localStorage.setItem("projects", JSON.stringify(content.projects || []));
-    localStorage.setItem("experiences", JSON.stringify(content.experiences || []));
-    localStorage.setItem("education", JSON.stringify(content.education || []));
-    localStorage.setItem("contactEmail", content.contactEmail || "");
-    localStorage.setItem("contactPhone", content.contactPhone || "");
-    localStorage.setItem("contactGithub", config.socialLinks.github || "");
-    localStorage.setItem("contactLinkedin", config.socialLinks.linkedin || "");
+    setProfileName(content.profileName || "Your Name");
+setProfileTitle(content.profileTitle || "Your Professional Title");
+setProfileImage(null);
+
+setAboutHeading(content.aboutHeading || "About Me");
+setAboutText(content.aboutText || "");
+
+setSkills(content.skills || []);
+setProjects(content.projects || []);
+setExperiences(content.experiences || []);
+setEducation(content.education || []);
+
+setContactEmail(content.contactEmail || "");
+setContactPhone(content.contactPhone || "");
+setContactGithub(config.socialLinks.github || "");
+setContactLinkedin(config.socialLinks.linkedin || "");
 
     setCanvasVersion((v) => v + 1);
     markUnsaved();
@@ -583,48 +595,24 @@ setHistoryIndex(0);
       background,
       socialLinks,
 
-      profileName:
-        localStorage.getItem("profileName") || "",
+      profileName,
 
-      profileTitle:
-        localStorage.getItem("profileTitle") || "",
+      profileTitle,
 
-      profileImage:
-        localStorage.getItem("profileImage") || "",
+      profileImage,
 
-      aboutHeading:
-        localStorage.getItem("aboutHeading") || "",
+      aboutHeading,
+    aboutText,
 
-      aboutText:
-        localStorage.getItem("aboutText") || "",
+    contactEmail,
+    contactPhone,
+    contactGithub,
+    contactLinkedin,
 
-      contactEmail:
-        localStorage.getItem("contactEmail") || "",
-
-      contactPhone:
-        localStorage.getItem("contactPhone") || "",
-
-      contactGithub:
-        localStorage.getItem("contactGithub") || "",
-
-      contactLinkedin:
-        localStorage.getItem("contactLinkedin") || "",
-
-      skills: JSON.parse(
-        localStorage.getItem("skills") || "[]"
-      ),
-
-      projects: JSON.parse(
-        localStorage.getItem("projects") || "[]"
-      ),
-
-      experiences: JSON.parse(
-        localStorage.getItem("experiences") || "[]"
-      ),
-
-      education: JSON.parse(
-        localStorage.getItem("education") || "[]"
-      ),
+    skills,
+    projects,
+    experiences,
+    education,
     };
   };
 
@@ -677,8 +665,7 @@ setHistoryIndex(0);
         );
       }
 
-      // ---- Save to published portfolios list ----
-      const profileName = localStorage.getItem("profileName") || "";
+      // ---- Save to published portfolios list ---
       const displayName =
         portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
       const existing = JSON.parse(localStorage.getItem("publishedPortfolios") || "[]");
@@ -776,11 +763,11 @@ setPortfolios(mergeViewStats(updatedPortfolios));
 
     const portfolioData = getPortfolioData();
 
-    const profileName = localStorage.getItem("profileName") || "";
-    const displayName =
-      portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
+     const displayName =
+    portfolioName.trim() || profileName.trim() || "Untitled Portfolio";
 
-    const editId = new URLSearchParams(window.location.search).get("portfolioId");
+    const url = new URL(window.location.href);
+    let editId = url.searchParams.get("portfolioId");
 
     const portfolioPayload = {
       ...portfolioData,
@@ -792,7 +779,17 @@ setPortfolios(mergeViewStats(updatedPortfolios));
     if (editId) {
       await updatePortfolio(editId, portfolioPayload);
     } else {
-      await createPortfolio(portfolioPayload);
+      
+      const result = await createPortfolio(portfolioPayload);
+      editId = result.portfolioId;
+
+      if (!editId) {
+        throw new Error("Portfolio ID was not returned by the server");
+      }
+
+      url.searchParams.set("portfolioId", editId);
+      window.history.replaceState({}, "", url.toString());
+
     }
 
     const updatedPortfolios = await fetchPortfolios();
@@ -1063,6 +1060,12 @@ onNotify={(message) => {
           spacing={spacing}
           background={background}
           socialLinks={socialLinks}
+          profileName={profileName}
+setProfileName={setProfileName}
+profileTitle={profileTitle}
+setProfileTitle={setProfileTitle}
+profileImage={profileImage}
+setProfileImage={setProfileImage}
           previewMode={true}
         />
 
@@ -1227,6 +1230,12 @@ onNotify={(message) => {
             spacing={spacing}
             background={background}
             socialLinks={socialLinks}
+            profileName={profileName}
+setProfileName={setProfileName}
+profileTitle={profileTitle}
+setProfileTitle={setProfileTitle}
+profileImage={profileImage}
+setProfileImage={setProfileImage}
             previewMode={false}
             onDirty={markUnsaved}
             onLoadStarter={loadStarterTemplate}

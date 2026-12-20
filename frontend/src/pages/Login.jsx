@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import "../styles/Login.css";
+import BrandLogo from "../components/BrandLogo";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -45,27 +46,8 @@ function Login() {
 <div className="login-wrapper">
 
     <div className="login-brand">
-      <div className="login-brand-icon">
-        <svg
-          width="21"
-          height="21"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-          <path d="m3 12 9 5 9-5" />
-          <path d="m3 16 9 5 9-5" />
-        </svg>
-      </div>
-
-      <span className="login-brand-name">
-        Page<span>craft</span>
-      </span>
-    </div>
+  <BrandLogo size="lg" />
+</div>
 
     <h1 className="login-title">Welcome back</h1>
     <p className="login-subtitle">

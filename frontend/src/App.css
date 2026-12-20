@@ -252,6 +252,8 @@ button {
 ========================= */
 
 .left-sidebar {
+  display: flex;
+  flex-direction: column;
   background: white;
   border-right: 1px solid #e2e3e8;
 
@@ -320,8 +322,9 @@ button {
 }
 
 .block-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.9;
 }
 
 .block-card-content {
@@ -3760,13 +3763,13 @@ SPACIOUS SPACING
 .my-portfolios-page {
   min-height: 100vh;
   background: #f6f7fb;
-  padding: 50px;
+  padding: 30px;
   font-family: Inter, sans-serif;
 }
 
 .my-portfolios-page h1 {
-  font-size: 32px;
-  margin-bottom: 30px;
+  font-size: 30px;
+  margin-bottom: 10px;
 }
 
 .my-portfolios-page .portfolio-grid {
@@ -4419,4 +4422,97 @@ SPACIOUS SPACING
   .pub-header {
     padding: 0 14px;
   }
+}
+/* EDITOR SIDEBAR ACCOUNT */
+
+.editor-sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.editor-sidebar-account {
+  position: relative;
+}
+
+.editor-sidebar-user {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px 8px;
+  border: none;
+  border-top: 1px solid #e7e8ef;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.editor-sidebar-user:hover {
+  background: #f4f6fb;
+}
+
+.editor-user-avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: #5968f5;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.editor-user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.editor-user-info strong {
+  font-size: 12px;
+  color: #202333;
+}
+
+.editor-user-info span {
+  font-size: 10px;
+  color: #858b9b;
+  margin-top: 2px;
+}
+
+.editor-account-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: white;
+  border: 1px solid #e7e8ef;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(30, 35, 60, 0.12);
+  z-index: 200;
+}
+
+.editor-account-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 13px;
+  color: #40465a;
+  cursor: pointer;
+}
+
+.editor-account-menu button:hover {
+  background: #f3f4ff;
+  color: #5968f5;
 }

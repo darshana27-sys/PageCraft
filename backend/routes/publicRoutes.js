@@ -17,8 +17,14 @@ router.get("/portfolios/:slug", async (req, res) => {
                 message: "Published portfolio not found"
             });
         }
-        await incrementVisitCount(portfolio._id);
+        const viewTimestamp = new Date().toISOString();
+        await incrementVisitCount(portfolio._id, viewTimestamp);
         portfolio.visitCount = (portfolio.visitCount || 0) + 1;
+
+        portfolio.viewHistory = [
+        ...(Array.isArray(portfolio.viewHistory) ? portfolio.viewHistory : []),
+        viewTimestamp
+        ];
 
         res.json(portfolio);
 

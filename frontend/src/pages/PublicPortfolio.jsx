@@ -30,31 +30,7 @@ function PublicPortfolio() {
         throw new Error("Portfolio not found");
       }
 
-      // Temporary compatibility with PortfolioCanvas,
-      // which currently reads portfolio content from localStorage.
-      localStorage.setItem("profileName", data.profileName || "");
-      localStorage.setItem("profileTitle", data.profileTitle || "");
-      localStorage.setItem("profileImage", data.profileImage || "");
-      localStorage.setItem("aboutHeading", data.aboutHeading || "");
-      localStorage.setItem("aboutText", data.aboutText || "");
-      localStorage.setItem("contactEmail", data.contactEmail || "");
-      localStorage.setItem("contactPhone", data.contactPhone || "");
-
-      localStorage.setItem(
-        "contactGithub",
-        data.contactGithub ?? data.socialLinks?.github ?? ""
-      );
-
-      localStorage.setItem(
-        "contactLinkedin",
-        data.contactLinkedin ?? data.socialLinks?.linkedin ?? ""
-      );
-
-      localStorage.setItem("skills", JSON.stringify(data.skills || []));
-      localStorage.setItem("projects", JSON.stringify(data.projects || []));
-      localStorage.setItem("experiences", JSON.stringify(data.experiences || []));
-      localStorage.setItem("education", JSON.stringify(data.education || []));
-
+      
       setPortfolio(data);
 
     } catch (error) {
@@ -94,30 +70,56 @@ if (loading) {
 
   return (
     <div className="public-portfolio">
-      <PortfolioCanvas
-        blocks={portfolio.blocks || []}
-        addBlock={() => {}}
-        moveBlock={() => {}}
-        deleteBlock={() => {}}
-        selectedBlockId={null}
-        setSelectedBlockId={() => {}}
-        theme={portfolio.theme || "alabaster"}
-        font={portfolio.font || "inter"}
-        accentColor={portfolio.accentColor || "#18181b"}
-        layout={portfolio.layout || "standard"}
-        spacing={portfolio.spacing || "normal"}
-        background={portfolio.background || "#ffffff"}
-        socialLinks={
-          portfolio.socialLinks || {
-            github: "",
-            linkedin: "",
-            website: "",
-            email: "",
-            phone: "",
-          }
-        }
-        previewMode={true}
-      />
+      
+<PortfolioCanvas
+  blocks={portfolio.blocks || []}
+  addBlock={() => {}}
+  moveBlock={() => {}}
+  deleteBlock={() => {}}
+  selectedBlockId={null}
+  setSelectedBlockId={() => {}}
+
+  theme={portfolio.theme || "alabaster"}
+  font={portfolio.font || "inter"}
+  accentColor={portfolio.accentColor || "#18181b"}
+  layout={portfolio.layout || "standard"}
+  spacing={portfolio.spacing || "normal"}
+  background={portfolio.background || "#ffffff"}
+
+  profileName={portfolio.profileName || ""}
+  setProfileName={() => {}}
+  profileTitle={portfolio.profileTitle || ""}
+  setProfileTitle={() => {}}
+  profileImage={portfolio.profileImage || ""}
+  setProfileImage={() => {}}
+
+  aboutHeading={portfolio.aboutHeading || "About Me"}
+  setAboutHeading={() => {}}
+  aboutText={portfolio.aboutText || ""}
+  setAboutText={() => {}}
+
+  contactEmail={portfolio.contactEmail || portfolio.socialLinks?.email || ""}
+  setContactEmail={() => {}}
+  contactPhone={portfolio.contactPhone || portfolio.socialLinks?.phone || ""}
+  setContactPhone={() => {}}
+  contactGithub={portfolio.contactGithub ?? portfolio.socialLinks?.github ?? ""}
+  setContactGithub={() => {}}
+  contactLinkedin={portfolio.contactLinkedin ?? portfolio.socialLinks?.linkedin ?? ""}
+  setContactLinkedin={() => {}}
+
+  skills={portfolio.skills || []}
+  setSkills={() => {}}
+  projects={portfolio.projects || []}
+  setProjects={() => {}}
+  experiences={portfolio.experiences || []}
+  setExperiences={() => {}}
+  education={portfolio.education || []}
+  setEducation={() => {}}
+
+  socialLinks={portfolio.socialLinks || {}}
+  previewMode={true}
+/>
+
     </div>
   );
 }

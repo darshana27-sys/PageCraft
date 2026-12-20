@@ -1,8 +1,9 @@
 ﻿﻿import { useEffect, useState } from "react";
+import { ArrowLeft, Plus, FolderOpen } from "lucide-react";
 import { fetchPortfolios } from "../services/portfolioApi";
 
 function MyPortfolios() {
-  const [portfolios, setPortfolios] = useState([]);
+const [portfolios, setPortfolios] = useState([]);
 const [statusFilter, setStatusFilter] = useState("All");
 const [loading, setLoading] = useState(true);
 
@@ -27,7 +28,18 @@ const filteredPortfolios = portfolios.filter((portfolio) => {
   return (
     <div className="my-portfolios-page">
 
-      <h1>My Portfolios</h1>
+      <div className="my-portfolios-header">
+  <button
+    className="back-dashboard-button"
+    onClick={() => {
+      window.location.href = "/dashboard";
+    }}
+  >
+    ← Back to Dashboard
+  </button>
+
+  <h1>My Portfolios</h1>
+</div>
 
       <div className="filter-pills">
   {["All", "Published", "Draft"].map((tab) => (

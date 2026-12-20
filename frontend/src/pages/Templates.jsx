@@ -102,12 +102,6 @@ function Templates({ setPage, onCreateNew, onUseTemplate }) {
               <p>Pick a starter template and customize it in the editor.</p>
             </div>
 
-            <button
-              className="create-portfolio-button"
-              onClick={onCreateNew || (() => setPage("editor"))}
-            >
-              + Blank Portfolio
-            </button>
           </div>
 
           <div className="templates-toolbar">

@@ -1,3 +1,4 @@
+import { Layers3 } from "lucide-react";
 function BrandLogo({ size = "md", className = "" }) {
   const sizes = {
     sm: { badge: 28, icon: 16, font: 18, gap: 8 },
@@ -36,20 +37,11 @@ function BrandLogo({ size = "md", className = "" }) {
         }}
         aria-hidden="true"
       >
-        <svg
-          width={s.icon}
-          height={s.icon}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-          <path d="m3 12 9 5 9-5" />
-          <path d="m3 16 9 5 9-5" />
-        </svg>
+        <Layers3
+  size={s.icon}
+  strokeWidth={1.9}
+  color="currentColor"
+/>
       </span>
       <span>
   <span style={{ color: "#000000" }}>Page</span>

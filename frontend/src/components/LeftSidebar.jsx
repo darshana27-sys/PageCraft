@@ -1,76 +1,69 @@
-﻿const BLOCK_ITEMS = [
+﻿import { useState } from "react";
+import {
+  ChevronDown,
+  UserRound,
+  FileText,
+  Code,
+  BriefcaseBusiness,
+  GraduationCap,
+  Mail,
+  FolderKanban,
+} from "lucide-react";
+import BrandLogo from "./BrandLogo";
+
+const BLOCK_ITEMS = [
   {
     type: "Header",
     description: "Name, title & photo",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <circle cx="12" cy="8" r="3.5" />
-        <path d="M5 19c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <UserRound/>
   },
   {
     type: "About",
     description: "Bio & summary",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M4 6h16M4 11h16M4 16h10" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <FileText/>
   },
   {
     type: "Skills",
     description: "Technical skills",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <Code/>
   },
   {
     type: "Projects",
     description: "Work, tags & links",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="3" y="4" width="18" height="16" rx="2.5" />
-        <path d="M3 9h18M9 9v11" />
-      </svg>
-    ),
+    icon: <FolderKanban/>
   },
   {
     type: "Experience",
     description: "Work history",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="3" y="7" width="18" height="13" rx="2" />
-        <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-      </svg>
-    ),
+    icon: <BriefcaseBusiness/>
   },
   {
     type: "Education",
     description: "Academic background",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <path d="M12 4L2 9l10 5 10-5-10-5z" strokeLinejoin="round" />
-        <path d="M6 11.5v5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-5" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <GraduationCap/>
   },
   {
     type: "Contact",
     description: "Email & phone",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="3" y="5" width="18" height="14" rx="2.5" />
-        <path d="M4 7l8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <Mail/>
   },
 ];
 
 function LeftSidebar({ addBlock, blocks = [] }) {
   const addedTypes = new Set(blocks.map((b) => b.type));
+
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  const displayName =
+    user.name ||
+    user.firstName ||
+    user.username ||
+    user.email?.split("@")[0] ||
+    "User";
+
+  const initial = displayName.charAt(0).toUpperCase();
 
   return (
     <aside className="left-sidebar">
@@ -102,6 +95,47 @@ function LeftSidebar({ addBlock, blocks = [] }) {
             </div>
           );
         })}
+            </div>
+
+      <div className="editor-sidebar-bottom">
+        <div className="editor-sidebar-account">
+          <button
+            type="button"
+            className="editor-sidebar-user"
+            onClick={() => setShowAccountMenu(!showAccountMenu)}
+          >
+            <div className="editor-user-avatar">{initial}</div>
+
+            <div className="editor-user-info">
+              <strong>{displayName}</strong>
+              <span>Workspace · Settings</span>
+            </div>
+
+            <ChevronDown size={14} />
+          </button>
+
+          {showAccountMenu && (
+            <div className="editor-account-menu">
+              <button
+                onClick={() => {
+                  window.location.href = "/settings";
+                }}
+              >
+                Profile & Settings
+              </button>
+
+              <button
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  localStorage.removeItem("user");
+                  window.location.href = "/login";
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );

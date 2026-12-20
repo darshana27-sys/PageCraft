@@ -30,32 +30,7 @@
 .register-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
   margin-bottom: 8px;
-}
-
-.register-brand-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #7c3aed);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  flex-shrink: 0;
-}
-
-.register-brand-name {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #111827;
-}
-
-.register-brand-name span {
-  color: #6849db;
 }
 
 /* Heading */

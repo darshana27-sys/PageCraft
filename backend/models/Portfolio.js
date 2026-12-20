@@ -36,10 +36,14 @@ async function getPortfolioBySlug(slug){
     });
 }
 
-async function incrementVisitCount(id) {
+async function incrementVisitCount(id, timestamp = new Date().toISOString()) {
     return await portfolios.updateOne(
         {_id: new ObjectId(id)},
-        {$inc: {visitCount:1}}
+        {
+        $inc: {visitCount:1},
+         $push: {viewHistory: timestamp}
+    
+}
     );
     
 }
@@ -61,6 +65,12 @@ async function updatePortfolio(id, userId, updatedData) {
 async function deletePortfolio(id, userId) {
     return await portfolios.deleteOne({
         _id: new ObjectId(id),
+        userId: userId
+    });
+}
+
+async function deleteAllPortfolios(userId) {
+    return await portfolios.deleteMany({
         userId: userId
     });
 }
@@ -110,6 +120,7 @@ module.exports = {
     incrementVisitCount,
     updatePortfolio,
     deletePortfolio,
+    deleteAllPortfolios,
     duplicatePortfolio,
     addImageBlock
 };

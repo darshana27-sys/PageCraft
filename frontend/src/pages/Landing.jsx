@@ -1,5 +1,6 @@
 import { ArrowRight, Plus } from "lucide-react";
 import "../styles/Landing.css";
+import BrandLogo from "../components/BrandLogo";
 
 function Landing() {
   return (
@@ -8,25 +9,7 @@ function Landing() {
       {/* NAVBAR */}
       <nav className="landing-navbar">
         <div className="landing-logo">
-          <span className="landing-logo-icon">
-  <svg
-    width="21"
-    height="21"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-    <path d="m3 12 9 5 9-5" />
-    <path d="m3 16 9 5 9-5" />
-  </svg>
-</span>
-        <span>
-  Page<span style={{ color: "#6849db" }}>craft</span>
-</span>
+          <BrandLogo size="lg" />
         </div>
 
         <div className="landing-nav-links">

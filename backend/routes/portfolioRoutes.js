@@ -7,6 +7,7 @@ const {
     getPortfoliosByUserId,
     updatePortfolio,
     deletePortfolio,
+    deleteAllPortfolios,
     duplicatePortfolio,
     addImageBlock
 } = require("../models/Portfolio");
@@ -56,6 +57,22 @@ router.get("/user", async (req, res) => {
 
         res.status(500).json({
             message: "Failed to get user portfolios"
+        });
+    }
+});
+
+router.delete("/user/all", async (req, res) => {
+    try {
+        const result = await deleteAllPortfolios(req.user.userId);
+
+        res.json({
+            message: "All portfolios deleted successfully",
+            deletedCount: result.deletedCount
+        });
+    } catch (error) {
+        console.error("Delete all portfolios error:", error);
+        res.status(500).json({
+            message: "Failed to delete portfolios"
         });
     }
 });
