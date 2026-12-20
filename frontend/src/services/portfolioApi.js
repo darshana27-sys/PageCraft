@@ -1,5 +1,6 @@
-const API_URL = "http://localhost:5000/api/portfolios";
+import API_BASE_URL from "./api";
 
+const API_URL = `${API_BASE_URL}/api/portfolios`;
 export async function fetchPortfolios() {
   const token = localStorage.getItem("token");
 
@@ -105,7 +106,7 @@ export function fetchPublicPortfolio(slug) {
   }
 
   const request = fetch(
-    `http://localhost:5000/api/public/portfolios/${encodeURIComponent(slug)}`
+    `${API_BASE_URL}/api/public/portfolios/${encodeURIComponent(slug)}`
   )
     .then((response) => {
       if (!response.ok) {

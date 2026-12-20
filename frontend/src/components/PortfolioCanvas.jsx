@@ -1,5 +1,6 @@
 ﻿import { ArrowUp, ArrowDown, Trash2, Camera, Globe, Mail, X, ArrowUpRight, Link2, Phone, GripVertical, Sparkles, Plus } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
+import API_BASE_URL from "../services/api";
 
 function parseHexColor(hex) {
   if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return null;
@@ -154,7 +155,7 @@ setEducation,
     formData.append("image", file);
 
     const response = await fetch(
-      "http://localhost:5000/api/uploads/image",
+      `${API_BASE_URL}/api/uploads/image`,
       {
         method: "POST",
         headers: {

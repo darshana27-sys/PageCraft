@@ -2,6 +2,7 @@
 import { useState } from "react";
 import "../styles/Register.css";
 import BrandLogo from "../components/BrandLogo";
+import API_BASE_URL from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -16,7 +17,7 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/register", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
